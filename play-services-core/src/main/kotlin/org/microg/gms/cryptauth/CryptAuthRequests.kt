@@ -135,4 +135,4 @@ private suspend fun Context.cryptAuthQuery(url: String, authToken: String, reque
 }
 
 fun <K, V> jsonObjectOf(vararg pairs: Pair<K, V>): JSONObject = JSONObject(mapOf(*pairs))
-inline fun <reified T> jsonArrayOf(vararg elements: T): JSONArray = JSONArray(arrayOf(*elements))
+inline fun <reified T> jsonArrayOf(vararg elements: T): JSONArray = JSONArray().apply { elements.forEach { put(it) } }

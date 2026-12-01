@@ -237,7 +237,7 @@ class GcmReceiverService : ReceiverService(TAG) {
 
         fun isDeviceLocked(): Boolean {
             val keyguardManager = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
-            return keyguardManager.isKeyguardLocked
+            return keyguardManager.inKeyguardRestrictedInputMode()
         }
 
         val api = createGrpcClient<FmdApiServiceClient>(
@@ -285,7 +285,7 @@ class GcmReceiverService : ReceiverService(TAG) {
                 keyguardManager.isDeviceSecure
             } else {
                 @Suppress("DEPRECATION")
-                keyguardManager.isKeyguardSecure
+                (if (Build.VERSION.SDK_INT >= 16) keyguardManager.isKeyguardSecure else false)
             }
         }
 

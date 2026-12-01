@@ -13,7 +13,7 @@ import android.content.DialogInterface.OnCancelListener
 import android.content.DialogInterface.OnClickListener
 import android.content.Intent
 import android.os.Bundle
-import android.text.Html
+import android.text.TextUtils
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.BundleCompat
 import androidx.core.text.HtmlCompat
@@ -89,8 +89,8 @@ class AskPackageOverrideActivity : AppCompatActivity(), OnCancelListener, OnClic
             .setPositiveButton(R.string.allow, this)
             .setNegativeButton(R.string.deny, this)
             .setIcon(R.drawable.ic_manage_accounts)
-            .setTitle(HtmlCompat.fromHtml(getString(R.string.auth_package_override_request_title, Html.escapeHtml(requestingPackageLabel), Html.escapeHtml(accountName)), HtmlCompat.FROM_HTML_MODE_COMPACT))
-            .setMessage(HtmlCompat.fromHtml(getString(R.string.auth_package_override_request_message, Html.escapeHtml(requestingPackageLabel), Html.escapeHtml(overridePackageLabel), Html.escapeHtml(overridePackageVendor)), HtmlCompat.FROM_HTML_MODE_COMPACT))
+            .setTitle(HtmlCompat.fromHtml(getString(R.string.auth_package_override_request_title, TextUtils.htmlEncode(requestingPackageLabel.toString()), TextUtils.htmlEncode(accountName)), HtmlCompat.FROM_HTML_MODE_COMPACT))
+            .setMessage(HtmlCompat.fromHtml(getString(R.string.auth_package_override_request_message, TextUtils.htmlEncode(requestingPackageLabel.toString()), TextUtils.htmlEncode(overridePackageLabel.toString()), TextUtils.htmlEncode(overridePackageVendor.toString())), HtmlCompat.FROM_HTML_MODE_COMPACT))
             .create()
         alertDialog.setCanceledOnTouchOutside(false)
         alertDialog.show()

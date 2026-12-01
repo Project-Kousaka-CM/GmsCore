@@ -106,7 +106,7 @@ fun FamilyActivityScreen(
                     onMoreClick = onMoreClick
                 )
                 Box(modifier = Modifier.fillMaxSize()) {
-                    val containerId = remember { View.generateViewId() }
+                    val containerId = remember { androidx.core.view.ViewCompat.generateViewId() }
                     AndroidView(
                         factory = { context -> FrameLayout(context).apply { id = containerId } },
                         update = { addFragment(it) }

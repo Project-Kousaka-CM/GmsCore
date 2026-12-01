@@ -16,6 +16,7 @@
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
             android:contentDescription="@null"
             android:src="@drawable/ic_google_logo" />
 
@@ -24,6 +25,7 @@
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:layout_alignParentEnd="true"
+            android:layout_alignParentRight="true"
             android:clickable="true"
             android:contentDescription="@android:string/cancel"
             android:focusable="true"

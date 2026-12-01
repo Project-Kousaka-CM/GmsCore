@@ -65,26 +65,38 @@ public class GServicesProvider extends ContentProvider {
         return true;
     }
 
+    private String[] getCallingPackagesCompat() {
+        if (SDK_INT >= 19) {
+            String packageName = getCallingPackage();
+            return packageName == null ? new String[0] : new String[]{packageName};
+        }
+        String[] packages = getContext().getPackageManager().getPackagesForUid(Binder.getCallingUid());
+        return packages == null ? new String[0] : packages;
+    }
+
     private boolean callerIsGoogle() {
         try {
-            String packageName = getCallingPackage();
-            if (packageName == null) return false;
             PackageManager packageManager = getContext().getPackageManager();
-            return new ExtendedPackageInfo(packageManager, packageName).isGooglePackage();
+            for (String packageName : getCallingPackagesCompat()) {
+                if (new ExtendedPackageInfo(packageManager, packageName).isGooglePackage()) return true;
+            }
         } catch (Exception e) {
-            return false;
+            Log.w(TAG, "Unable to identify calling package", e);
         }
+        return false;
     }
 
     private boolean callerIsOwner() {
+        if (SDK_INT < 18) return false;
         try {
-            String packageName = getCallingPackage();
-            if (packageName == null) return false;
             DevicePolicyManager devicePolicyManager = ContextCompat.getSystemService(getContext(), DevicePolicyManager.class);
-            return devicePolicyManager.isDeviceOwnerApp(packageName) || (SDK_INT >= 21 && devicePolicyManager.isProfileOwnerApp(packageName));
+            for (String packageName : getCallingPackagesCompat()) {
+                if (devicePolicyManager.isDeviceOwnerApp(packageName) || (SDK_INT >= 21 && devicePolicyManager.isProfileOwnerApp(packageName))) return true;
+            }
         } catch (Exception e) {
-            return false;
+            Log.w(TAG, "Unable to check owner status", e);
         }
+        return false;
     }
 
     /**
@@ -104,20 +116,21 @@ public class GServicesProvider extends ContentProvider {
      * </ul>
      */
     private boolean callerHasReadPermissionRequested() {
-        String packageName = getCallingPackage();
-        if (packageName == null) return false;
         try {
-            String[] requestedPermissions = getContext().getPackageManager().getPackageInfo(packageName, PackageManager.GET_PERMISSIONS).requestedPermissions;
-            return requestedPermissions != null && Arrays.asList(requestedPermissions).contains("com.google.android.providers.gsf.permission.READ_GSERVICES");
+            for (String packageName : getCallingPackagesCompat()) {
+                String[] requestedPermissions = getContext().getPackageManager().getPackageInfo(packageName, PackageManager.GET_PERMISSIONS).requestedPermissions;
+                if (requestedPermissions != null && Arrays.asList(requestedPermissions).contains("com.google.android.providers.gsf.permission.READ_GSERVICES")) return true;
+            }
         } catch (PackageManager.NameNotFoundException e) {
             return false;
         }
+        return false;
     }
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         if (Binder.getCallingUid() != Process.myUid() && !callerIsGoogle() && !callerHasReadPermissionRequested()) {
-            Log.w(TAG, "Rejected read access for package " + getCallingPackage());
+            Log.w(TAG, "Rejected read access for package " + Arrays.toString(getCallingPackagesCompat()));
             return null;
         }
         MatrixCursor cursor = new MatrixCursor(new String[]{"name", "value"});
@@ -149,10 +162,10 @@ public class GServicesProvider extends ContentProvider {
                 if ("android_id".equals(name)) {
                     // Only Google and device/profile owner can access android_id
                     if (Binder.getCallingUid() != Process.myUid() && !callerIsGoogle() && !callerIsOwner()) {
-                        Log.w(TAG, "Rejected access to android_id for package " + getCallingPackage());
+                        Log.w(TAG, "Rejected access to android_id for package " + Arrays.toString(getCallingPackagesCompat()));
                         value = null;
                     } else {
-                        Log.d(TAG, "Granted access to android_id for package " + getCallingPackage());
+                        Log.d(TAG, "Granted access to android_id for package " + Arrays.toString(getCallingPackagesCompat()));
                     }
                 }
                 if (value != null) {
@@ -182,7 +195,7 @@ public class GServicesProvider extends ContentProvider {
     @Override
     public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
         if (Binder.getCallingUid() != Process.myUid() && !callerIsGoogle()) {
-            Log.w(TAG, "Rejected write access for package " + getCallingPackage());
+            Log.w(TAG, "Rejected write access for package " + Arrays.toString(getCallingPackagesCompat()));
             return 0;
         }
         Log.d(TAG, "update caller=" + getCallingPackage() + " table=" + uri.getLastPathSegment()

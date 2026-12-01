@@ -49,7 +49,7 @@ class GamePlayDataActivity : AppCompatActivity() {
 
         val layout = RelativeLayout(this)
         val toolbar = Toolbar(this).apply {
-            id = View.generateViewId()
+            id = androidx.core.view.ViewCompat.generateViewId()
             layoutParams = RelativeLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 addRule(RelativeLayout.ALIGN_PARENT_TOP)
             }
@@ -58,7 +58,7 @@ class GamePlayDataActivity : AppCompatActivity() {
             title = toolbarTitle
         }
         val container = FrameLayout(this).apply {
-            id = View.generateViewId()
+            id = androidx.core.view.ViewCompat.generateViewId()
             layoutParams = RelativeLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply {
                 addRule(RelativeLayout.BELOW, toolbar.id)
             }

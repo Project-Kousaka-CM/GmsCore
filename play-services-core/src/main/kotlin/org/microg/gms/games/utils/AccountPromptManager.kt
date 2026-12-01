@@ -98,18 +98,20 @@ class AccountPromptManager private constructor(context: Context) {
 
         fun hidePlayer() {
             Log.d(TAG, "hidePlayer")
-            infoContainer.animate().setDuration(500).withEndAction {
+            infoContainer.animate().setDuration(500).start()
+            handler.postDelayed({
                 infoContainer.visibility = View.GONE
                 logo.visibility = View.VISIBLE
-            }.start()
+            }, 500)
         }
 
         fun hidePromptRoot() {
             Log.d(TAG, "hidePromptRoot")
-            promptRoot.animate().scaleX(0f).scaleY(0f).setDuration(300).withEndAction {
+            promptRoot.animate().scaleX(0f).scaleY(0f).setDuration(300).start()
+            handler.postDelayed({
                 promptRoot.visibility = View.GONE
                 handler.post(removeRunnable)
-            }.start()
+            }, 300)
         }
 
         handler.postDelayed({ prepare() }, 1000)

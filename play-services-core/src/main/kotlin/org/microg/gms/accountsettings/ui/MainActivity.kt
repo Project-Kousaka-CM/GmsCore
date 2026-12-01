@@ -231,7 +231,7 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = Toolbar.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.START)
             }
             val toolbar = Toolbar(this).apply {
-                id = View.generateViewId()
+                id = androidx.core.view.ViewCompat.generateViewId()
                 setBackgroundColor(if(isNightMode()) Color.BLACK else Color.WHITE)
                 if (SDK_INT >= 21) {
                     backgroundTintList = null
@@ -247,14 +247,14 @@ class MainActivity : AppCompatActivity() {
                 addView(titleView)
             }
             val progressBar = ProgressBar(this).apply {
-                id = View.generateViewId()
+                id = androidx.core.view.ViewCompat.generateViewId()
                 layoutParams = RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                     addRule(RelativeLayout.CENTER_IN_PARENT)
                 }
                 isIndeterminate = true
             }
             webView = WebView(this).apply {
-                id = View.generateViewId()
+                id = androidx.core.view.ViewCompat.generateViewId()
                 layoutParams = RelativeLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply {
                     addRule(RelativeLayout.BELOW, toolbar.id)
                 }

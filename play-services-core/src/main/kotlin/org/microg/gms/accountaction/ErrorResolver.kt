@@ -159,10 +159,8 @@ fun <T> Resolution.initiateFromForegroundBlocking(context: Context, account: Acc
         }
         is UserSatisfyRequirements -> {
             Log.w(TAG, "User intervention required! You need to ${actions.joinToString(", ")}.")
-            if (SDK_INT >= 21) {
-                AccountActionActivity.createIntent(context, account, this).let {
-                    context.startActivity(it)
-                }
+            AccountActionActivity.createIntent(context, account, this).let {
+                context.startActivity(it)
             }
             return null
         }

@@ -16,6 +16,8 @@ import androidx.collection.LruCache
 import com.android.volley.VolleyError
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
+import com.android.volley.toolbox.HurlStack
+import com.google.android.gms.providerinstaller.ProviderInstallerImpl
 import org.json.JSONObject
 import org.microg.gms.location.LocationSettings
 import org.microg.gms.location.formatRealtime
@@ -25,8 +27,13 @@ import org.microg.gms.location.network.precision
 import org.microg.gms.location.network.verticalAccuracy
 import org.microg.gms.location.network.wifi.*
 import org.microg.gms.location.provider.BuildConfig
+import org.microg.gms.location.provider.R
 import org.microg.gms.utils.singleInstanceOf
 import java.io.PrintWriter
+import java.security.KeyStore
+import java.security.cert.CertificateFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
 import java.nio.ByteBuffer
 import java.util.LinkedList
 import kotlin.coroutines.Continuation

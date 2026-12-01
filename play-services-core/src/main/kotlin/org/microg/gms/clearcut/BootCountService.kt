@@ -30,7 +30,9 @@ class BootCountService : BaseService(TAG, GmsService.BOOT_COUNT) {
 class BootCountServiceImpl(private val context: Context) : IBootCountService.Stub() {
     override fun getBootCount(callbacks: IBootCountCallbacks?) {
         Log.d(TAG, "getBootCount called")
-        val bootCount = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 1)
+        val bootCount = if (android.os.Build.VERSION.SDK_INT >= 17) {
+            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 1)
+        } else 1
         callbacks?.onBootCount(Status.SUCCESS, bootCount)
     }
 
