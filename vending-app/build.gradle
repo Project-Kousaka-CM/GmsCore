@@ -86,6 +86,16 @@ android {
     }
 }
 
+// Lifecycle 2.7 raised its Android floor to KitKat. Keep its runtime,
+// ViewModel and Compose adapters on the last API-14-compatible series.
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'androidx.lifecycle' && details.requested.version == '2.7.0') {
+            details.useVersion '2.6.2'
+        }
+    }
+}
+
 dependencies {
     implementation project(':fake-signature')
     implementation project(':play-services-auth')
