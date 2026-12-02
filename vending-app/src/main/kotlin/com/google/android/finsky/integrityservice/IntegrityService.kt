@@ -193,7 +193,7 @@ private class IntegrityServiceImpl(private val context: Context, override val li
                         screenOverlaySignalDataWrapper = ScreenOverlaySignalDataWrapper("."),
                         accessibilityAbuseSignalDataWrapper = AccessibilityAbuseSignalDataWrapper(),
                         displayListenerMetadataWrapper = DisplayListenerMetadataWrapper(
-                            lastDisplayAddedTimeDelta = makeTimestamp(SystemClock.elapsedRealtimeNanos())
+                            lastDisplayAddedTimeDelta = makeTimestamp(SystemClock.elapsedRealtime())
                         )
                     )
                 )

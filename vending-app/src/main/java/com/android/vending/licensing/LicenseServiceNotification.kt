@@ -66,11 +66,20 @@ fun Context.sendLicenseServiceNotification(
     }
 
     val contentText = getString(R.string.license_notification_body)
-    val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+    val notification = if (SDK_INT < 16) {
+        android.app.Notification.Builder(this)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(getString(R.string.license_notification_title, callerAppName))
+            .setContentText(contentText)
+            .setContentIntent(authIntent)
+            .setAutoCancel(true)
+            .getNotification()
+    } else NotificationCompat.Builder(this, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_notification)
         .setSound(null)
         .setContentTitle(getString(R.string.license_notification_title, callerAppName))
         .setContentText(contentText)
+        .setContentIntent(authIntent)
         .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
         .addAction(
             NotificationCompat.Action.Builder(
@@ -90,7 +99,7 @@ fun Context.sendLicenseServiceNotification(
         .build()
 
     val notificationManager = NotificationManagerCompat.from(this)
-    if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+    if (SDK_INT < 33 || ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
     ) {
         notificationManager.notify(callerUid, notification)

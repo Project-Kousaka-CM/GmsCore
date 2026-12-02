@@ -10,10 +10,12 @@ object GServices {
     fun getString(resolver: ContentResolver, key: String, defaultValue: String?): String? {
         var result = defaultValue
         val cursor = resolver.query(CONTENT_URI, null, null, arrayOf(key), null)
-        cursor?.use {
-            if (cursor.moveToNext()) {
+        try {
+            if (cursor != null && cursor.moveToNext()) {
                 result = cursor.getString(1)
             }
+        } finally {
+            cursor?.close()
         }
         return result
     }

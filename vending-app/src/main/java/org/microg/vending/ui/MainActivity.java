@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (isWorkAppStoreEnabled()) {
+        if (android.os.Build.VERSION.SDK_INT >= 21 && isWorkAppStoreEnabled()) {
             openWorkAppStore();
         } else {
             openMicrogSettings();

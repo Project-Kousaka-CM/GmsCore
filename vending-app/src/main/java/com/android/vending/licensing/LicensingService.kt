@@ -24,7 +24,7 @@ import org.microg.vending.billing.core.HttpClient
 
 class LicensingService : Service() {
     private lateinit var accountManager: AccountManager
-    private lateinit var androidId: String
+    private var androidId: String? = null
     private lateinit var httpClient: HttpClient
 
     private val mLicenseService: ILicensingService.Stub = object : ILicensingService.Stub() {
@@ -188,17 +188,17 @@ class LicensingService : Service() {
 
         ensureInitialized(this)
 
-        contentResolver.query(
+        val cursor = contentResolver.query(
             CHECKIN_SETTINGS_PROVIDER,
             arrayOf("androidId"),
             null,
             null,
             null
-        ).use { cursor ->
-            if (cursor != null) {
-                cursor.moveToNext()
-                androidId = java.lang.Long.toHexString(cursor.getLong(0))
-            }
+        )
+        try {
+            androidId = if (cursor != null && cursor.moveToFirst()) java.lang.Long.toHexString(cursor.getLong(0)) else null
+        } finally {
+            cursor?.close()
         }
         accountManager = AccountManager.get(this)
         httpClient = HttpClient()

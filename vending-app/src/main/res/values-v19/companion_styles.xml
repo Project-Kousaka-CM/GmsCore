@@ -1,0 +1,5 @@
+<resources>
+    <style name="MyDialogStyle" parent="MyDialogBase">
+        <item name="android:windowTranslucentNavigation">true</item>
+    </style>
+</resources>

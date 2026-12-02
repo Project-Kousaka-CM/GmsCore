@@ -40,21 +40,23 @@ object PurchaseManager {
                 null,
                 null
             )
-            cursor?.use {
-                while (it.moveToNext()) {
+            try {
+                while (cursor.moveToNext()) {
                     val item = PurchaseItem(
-                        it.getString(2),
-                        it.getString(3),
-                        it.getString(1),
-                        it.getString(4),
-                        it.getInt(5),
-                        it.getString(6),
-                        it.getString(7),
-                        it.getLong(8),
-                        it.getLong(9)
+                        cursor.getString(2),
+                        cursor.getString(3),
+                        cursor.getString(1),
+                        cursor.getString(4),
+                        cursor.getInt(5),
+                        cursor.getString(6),
+                        cursor.getString(7),
+                        cursor.getLong(8),
+                        cursor.getLong(9)
                     )
                     result.add(item)
                 }
+            } finally {
+                cursor.close()
             }
 
             return result

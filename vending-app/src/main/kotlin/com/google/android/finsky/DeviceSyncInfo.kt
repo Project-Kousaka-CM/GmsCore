@@ -28,7 +28,6 @@ import org.microg.gms.profile.Build
 import java.security.MessageDigest
 import java.security.NoSuchAlgorithmException
 import java.util.Arrays
-import java.util.Objects
 import java.util.Random
 import java.util.TimeZone
 import java.util.regex.Pattern
@@ -126,7 +125,7 @@ object DeviceSyncInfo {
         val configuration = context.resources.configuration
         builder.screenLayout(configuration.screenLayout)
             .smallestScreenWidthDp(configuration.smallestScreenWidthDp)
-            .systemSharedLibraryNames(listOf(*Objects.requireNonNull(context.packageManager.systemSharedLibraryNames)))
+            .systemSharedLibraryNames(context.packageManager.systemSharedLibraryNames.orEmpty().toList())
             .locales(listOf(*context.assets.locales))
         if (SDK_INT >= 24) {
             builder.glExtensions(gpuInfoList.stream()
@@ -136,20 +135,20 @@ object DeviceSyncInfo {
         }
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
-        builder.totalMem(memoryInfo.totalMem)
-            .availableProcessors(Runtime.getRuntime().availableProcessors())
+        if (SDK_INT >= 16) builder.totalMem(memoryInfo.totalMem)
+        builder.availableProcessors(Runtime.getRuntime().availableProcessors())
         val systemAvailableFeatures = context.packageManager.systemAvailableFeatures
         for (featureInfo in systemAvailableFeatures) {
             if (!TextUtils.isEmpty(featureInfo.name)) {
-                var featureInfoProto = FeatureInfoProto.Builder().build()
+                val featureBuilder = FeatureInfoProto.Builder().name(featureInfo.name)
                 if (SDK_INT >= 24) {
-                    featureInfoProto = FeatureInfoProto.Builder().name(featureInfo.name).version(featureInfo.version).build()
+                    featureBuilder.version(featureInfo.version)
                 }
                 builder.featureInfoList = builder.featureInfoList.toMutableList().apply {
-                    add(featureInfoProto)
+                    add(featureBuilder.build())
                 }
                 builder.featureNames = builder.featureNames.toMutableList().apply {
-                    add(featureInfoProto.name!!)
+                    add(featureInfo.name)
                 }
             }
         }
@@ -297,7 +296,7 @@ object DeviceSyncInfo {
                 for (componentName in activeAdmins) {
                     val packageName = componentName.packageName
                     val packageInfo: PackageInfo? = context.packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-                    val isDeviceOwner = devicePolicyManager.isDeviceOwnerApp(packageName)
+                    val isDeviceOwner = SDK_INT >= 18 && devicePolicyManager.isDeviceOwnerApp(packageName)
                     var isProfileOwner = false
                     if (SDK_INT >= 21) {
                         isProfileOwner = devicePolicyManager.isProfileOwnerApp(packageName)
