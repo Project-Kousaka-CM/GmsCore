@@ -221,6 +221,7 @@
 
         <activity
             android:name="org.microg.vending.billing.ui.InAppBillingHostActivity"
+            android:enabled="@bool/supports_compose_checkout"
             android:exported="true"
             android:theme="@style/InAppBillingStyle"
             android:windowSoftInputMode="adjustResize"

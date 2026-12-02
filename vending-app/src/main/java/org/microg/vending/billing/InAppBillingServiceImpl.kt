@@ -194,6 +194,9 @@ class InAppBillingServiceImpl(private val context: Context) : IInAppBillingServi
         packageName: String,
         extraParams: Bundle?
     ): Bundle {
+        if (!context.resources.getBoolean(com.android.vending.R.bool.supports_compose_checkout)) {
+            return resultBundle(BillingResponseCode.BILLING_UNAVAILABLE, "Checkout requires Android 5.0")
+        }
         if (!VendingPreferences.isBillingEnabled(context)) {
             Log.w(TAG, "isBillingSupported: Billing is disabled")
             return resultBundle(BillingResponseCode.BILLING_UNAVAILABLE, "Billing is disabled")
@@ -288,6 +291,9 @@ class InAppBillingServiceImpl(private val context: Context) : IInAppBillingServi
         developerPayload: String?,
         extraParams: Bundle?
     ): Bundle {
+        if (!context.resources.getBoolean(com.android.vending.R.bool.supports_compose_checkout)) {
+            return resultBundle(BillingResponseCode.BILLING_UNAVAILABLE, "Checkout requires Android 5.0")
+        }
         if (!VendingPreferences.isBillingEnabled(context)) {
             Log.w(TAG, "getBuyIntentExtraParams: Billing is disabled")
             return resultBundle(BillingResponseCode.BILLING_UNAVAILABLE, "Billing is disabled")
