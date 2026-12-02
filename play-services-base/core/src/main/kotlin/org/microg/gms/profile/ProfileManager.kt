@@ -138,9 +138,13 @@ object ProfileManager {
     private fun getRemoteProfileData(context: Context, packageName: String): Map<String, String> {
         val data = mutableMapOf<String, String>()
         val cursor = context.contentResolver.query(Uri.parse("content://${packageName}.microg.profile"), null, null, null, null)
-        cursor?.use {
-            while (cursor.moveToNext()) {
-                data[cursor.getString(0)] = cursor.getString(1)
+        if (cursor != null) {
+            try {
+                while (cursor.moveToNext()) {
+                    data[cursor.getString(0)] = cursor.getString(1)
+                }
+            } finally {
+                cursor.close()
             }
         }
         return data
