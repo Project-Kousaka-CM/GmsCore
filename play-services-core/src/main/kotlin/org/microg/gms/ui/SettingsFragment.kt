@@ -61,7 +61,7 @@ class SettingsFragment : Fragment() {
         fun providerRows(group: Group) {
             entries.filter { it.group == group }.forEach { add(Row(it.title, it.navigationId, it.icon, it.summary)) }
         }
-        row(R.string.self_check_title, R.id.openSelfcheck, R.drawable.ic_check_list, getString(R.string.self_check_desc))
+        row(org.microg.tools.ui.R.string.self_check_title, R.id.openSelfcheck, R.drawable.ic_check_list, getString(org.microg.tools.ui.R.string.self_check_desc))
         providerRows(Group.HEADER)
         add(Row(getString(R.string.prefcat_google_services)))
         row(R.string.pref_accounts_title, R.id.accountManagerFragment, R.drawable.ic_manage_accounts, getString(R.string.pref_accounts_summary))
@@ -71,9 +71,9 @@ class SettingsFragment : Fragment() {
         row(R.string.service_name_vending, R.id.openVendingSettings, R.drawable.ic_shop)
         row(R.string.service_name_work_profile, R.id.openWorkProfileSettings, R.drawable.ic_work)
         providerRows(Group.GOOGLE)
-        row(R.string.service_name_location, R.id.openLocationSettings, R.drawable.ic_map_marker)
+        row(org.microg.gms.location.core.R.string.service_name_location, R.id.openLocationSettings, R.drawable.ic_map_marker)
         providerRows(Group.OTHER)
-        row(R.string.pref_about_title, R.id.openAbout, R.drawable.ic_info_outline,
+        row(R.string.pref_about_title, R.id.openAbout, org.microg.gms.base.core.R.drawable.ic_info_outline,
             getString(org.microg.tools.ui.R.string.about_version_str, AboutFragment.getSelfVersion(requireContext())))
         providerRows(Group.FOOTER)
     }

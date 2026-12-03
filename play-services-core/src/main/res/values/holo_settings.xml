@@ -17,27 +17,19 @@
         <item name="android:windowNoTitle">false</item>
     </style>
     <style name="HoloSettingsPreferences" parent="PreferenceThemeOverlay">
-        <item name="preferenceStyle">@style/HoloSettingsRow</item>
-        <item name="preferenceCategoryStyle">@style/HoloSettingsCategory</item>
-        <item name="dialogPreferenceStyle">@style/HoloSettingsRow</item>
+        <item name="preferenceStyle">?android:attr/preferenceStyle</item>
+        <item name="preferenceCategoryStyle">?android:attr/preferenceCategoryStyle</item>
+        <item name="dialogPreferenceStyle">?android:attr/dialogPreferenceStyle</item>
         <item name="checkBoxPreferenceStyle">?android:attr/checkBoxPreferenceStyle</item>
         <item name="switchPreferenceCompatStyle">@style/HoloSettingsSwitch</item>
         <item name="switchBarPreferenceStyle">@style/HoloSettingsSwitchBar</item>
         <item name="preferenceFragmentCompatStyle">@style/HoloSettingsList</item>
     </style>
-    <style name="HoloSettingsCategory" parent="Preference.Category">
-        <item name="layout">@layout/holo_settings_category</item>
-    </style>
-    <style name="HoloSettingsRow" parent="Preference">
-        <item name="layout">@layout/holo_settings_row</item>
-        <item name="iconSpaceReserved">false</item>
-        <item name="singleLineTitle">false</item>
-    </style>
     <style name="HoloSettingsList" parent="PreferenceFragment.Material">
         <item name="android:divider">?android:attr/listDivider</item>
     </style>
-    <style name="HoloSettingsSwitch" parent="Preference.SwitchPreferenceCompat">
-        <item name="layout">@layout/holo_settings_row</item>
+    <style name="HoloSettingsSwitch">
+        <item name="layout">@layout/holo_switch_row</item>
         <item name="widgetLayout">@layout/holo_preference_switch</item>
         <item name="singleLineTitle">false</item>
     </style>
