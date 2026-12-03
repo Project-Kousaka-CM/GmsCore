@@ -51,7 +51,9 @@ class DashboardPreferences : PreferenceFragment() {
 
     private fun bind(row: Preference, destination: Int) {
         row.setOnPreferenceClickListener {
-            startActivity(Intent(activity, DashboardDetailActivity::class.java).putExtra("destination", destination))
+            val detail = if (destination == R.id.checkinFragment) Intent(activity, DeviceRegistrationActivity::class.java)
+            else Intent(activity, DashboardDetailActivity::class.java).putExtra("destination", destination)
+            startActivity(detail)
             true
         }
     }

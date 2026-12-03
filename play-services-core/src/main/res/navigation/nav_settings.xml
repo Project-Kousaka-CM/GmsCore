@@ -82,15 +82,14 @@
 
     <!-- Device registration -->
 
-    <fragment
+    <activity
         android:id="@+id/checkinFragment"
-        android:name="org.microg.gms.ui.DeviceRegistrationFragment"
-        android:label="@string/service_name_checkin"
-        tools:layout="@layout/device_registration_fragment">
+        android:name="org.microg.gms.ui.DeviceRegistrationActivity"
+        android:label="@string/service_name_checkin">
         <deepLink
             app:uri="x-gms-settings://checkin"
             app:action="org.microg.gms.settings.CHECKIN_SETTINGS" />
-    </fragment>
+    </activity>
 
     <!-- Push Notifications -->
 

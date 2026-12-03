@@ -5,19 +5,25 @@
 
 package org.microg.gms.ui
 
-import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
+import android.preference.ListPreference
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import android.preference.PreferenceFragment
+import android.preference.SwitchPreference
 import android.text.format.DateUtils
 import android.util.Log
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.lifecycle.lifecycleScope
-import androidx.preference.ListPreference
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.view.MenuItem
+import android.widget.Toast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.google.android.gms.R
 import org.microg.gms.checkin.CheckinPreferences
 import org.microg.gms.checkin.getCheckinServiceInfo
@@ -30,74 +36,92 @@ import org.microg.gms.profile.ProfileManager.PROFILE_USER
 import java.io.File
 import java.io.FileOutputStream
 
-class DeviceRegistrationFragment : PreferenceFragmentCompat() {
-    private lateinit var switchBarPreference: SwitchBarPreference
+class DeviceRegistrationActivity : Activity() {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        actionBar?.setDisplayHomeAsUpEnabled(true)
+        if (state == null) fragmentManager.beginTransaction()
+            .add(android.R.id.content, DeviceRegistrationFragment()).commit()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId != android.R.id.home) return super.onOptionsItemSelected(item)
+        finish()
+        return true
+    }
+}
+
+class DeviceRegistrationFragment : PreferenceFragment() {
+    private lateinit var toggle: SwitchPreference
     private lateinit var deviceProfile: ListPreference
-    private lateinit var importProfile: Preference
+    private lateinit var profileGroup: PreferenceCategory
     private lateinit var serial: Preference
-    private lateinit var statusCategory: PreferenceCategory
     private lateinit var status: Preference
     private lateinit var androidId: Preference
-    private val handler = Handler()
-    private val updateRunnable = Runnable { updateStatus() }
-    private lateinit var profileFileImport: ActivityResultLauncher<String>
+    private var refresh: Job? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        profileFileImport = registerForActivityResult(ActivityResultContracts.GetContent(), this::onFileSelected)
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == IMPORT_PROFILE && resultCode == Activity.RESULT_OK) onFileSelected(data?.data)
     }
 
     private fun onFileSelected(uri: Uri?) {
         if (uri == null) return
         try {
-            val context = requireContext()
+            val context = activity
             val file = File.createTempFile("profile_", ".xml", context.cacheDir)
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                FileOutputStream(file).use { inputStream.copyTo(it) }
+            try {
+                val input = context.contentResolver.openInputStream(uri) ?: return
+                input.use { inputStream ->
+                    FileOutputStream(file).use { inputStream.copyTo(it) }
+                }
+                val success = ProfileManager.importUserProfile(context, file)
+                if (success && ProfileManager.isAutoProfile(context, PROFILE_USER)) {
+                    ProfileManager.setProfile(context, PROFILE_USER)
+                }
+            } finally {
+                file.delete()
             }
-            val success = ProfileManager.importUserProfile(context, file)
-            file.delete()
-            if (success && ProfileManager.isAutoProfile(context, PROFILE_USER)) {
-                ProfileManager.setProfile(context, PROFILE_USER)
-            }
-            updateStatus()
+            refreshProfile()
         } catch (e: Exception) {
             Log.w(TAG, e)
         }
     }
 
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
         addPreferencesFromResource(R.xml.preferences_device_registration)
+        toggle = findPreference("pref_checkin_enabled") as SwitchPreference
+        deviceProfile = findPreference("pref_device_profile") as ListPreference
+        profileGroup = findPreference("prefcat_device_profile") as PreferenceCategory
+        serial = findPreference("pref_device_serial")
+        status = findPreference("pref_device_registration_status")
+        androidId = findPreference("pref_device_registration_android_id")
+
+        deviceProfile.setOnPreferenceChangeListener { _, value ->
+            ProfileManager.setProfile(activity, value as String)
+            refreshProfile()
+            true
+        }
+        findPreference("pref_device_profile_import").setOnPreferenceClickListener {
+            val picker = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/xml")
+            try {
+                startActivityForResult(picker, IMPORT_PROFILE)
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(activity, R.string.checkin_no_profile_picker, Toast.LENGTH_SHORT).show()
+            }
+            true
+        }
+        toggle.setOnPreferenceChangeListener { _, value ->
+            CheckinPreferences.setEnabled(activity, value as Boolean)
+            refreshStatus()
+            true
+        }
     }
 
-    @SuppressLint("RestrictedApi")
-    override fun onBindPreferences() {
-        switchBarPreference = preferenceScreen.findPreference("pref_checkin_enabled") ?: switchBarPreference
-        deviceProfile = preferenceScreen.findPreference("pref_device_profile") ?: deviceProfile
-        importProfile = preferenceScreen.findPreference("pref_device_profile_import") ?: importProfile
-        serial = preferenceScreen.findPreference("pref_device_serial") ?: serial
-        statusCategory = preferenceScreen.findPreference("prefcat_device_registration_status") ?: statusCategory
-        status = preferenceScreen.findPreference("pref_device_registration_status") ?: status
-        androidId = preferenceScreen.findPreference("pref_device_registration_android_id") ?: androidId
-
-        deviceProfile.setOnPreferenceChangeListener { _, newValue ->
-            ProfileManager.setProfile(requireContext(), newValue as String? ?: PROFILE_AUTO)
-            updateStatus()
-            true
-        }
-        importProfile.setOnPreferenceClickListener {
-            profileFileImport.launch("text/xml")
-            true
-        }
-        switchBarPreference.setOnPreferenceChangeListener { _, newValue ->
-            val newStatus = newValue as Boolean
-            CheckinPreferences.setEnabled(requireContext(), newStatus)
-            true
-        }
-    }
-
-    private fun configureProfilePreference() {
-        val context = requireContext()
+    private fun refreshProfile() {
+        val context = activity
+        serial.summary = ProfileManager.getSerial(context)
         val configuredProfile = ProfileManager.getConfiguredProfile(context)
         val autoProfile = ProfileManager.getAutoProfile(context)
         val autoProfileName = when (autoProfile) {
@@ -136,40 +160,42 @@ class DeviceRegistrationFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
 
-        switchBarPreference.isChecked = CheckinPreferences.isEnabled(requireContext())
-
-        updateStatus()
+        toggle.isChecked = CheckinPreferences.isEnabled(activity)
+        refreshProfile()
+        refreshStatus()
     }
 
     override fun onPause() {
+        refresh?.cancel()
         super.onPause()
-        handler.removeCallbacks(updateRunnable)
     }
 
-    private fun updateStatus() {
-        handler.removeCallbacks(updateRunnable)
-        handler.postDelayed(updateRunnable, UPDATE_INTERVAL)
-        val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
-            configureProfilePreference()
-            serial.summary = ProfileManager.getSerial(appContext)
-            val serviceInfo = getCheckinServiceInfo(appContext)
-            statusCategory.isVisible = serviceInfo.configuration.enabled
-            if (serviceInfo.lastCheckin > 0) {
-                status.summary = getString(
-                    R.string.checkin_last_registration,
-                    DateUtils.getRelativeTimeSpanString(serviceInfo.lastCheckin, System.currentTimeMillis(), 0)
-                )
-                androidId.isVisible = true
-                androidId.summary = serviceInfo.androidId.toString(16)
-            } else {
-                status.summary = getString(R.string.checkin_not_registered)
-                androidId.isVisible = false
+    private fun setVisible(row: Preference, visible: Boolean) {
+        val present = profileGroup.findPreference(row.key) != null
+        if (visible && !present) profileGroup.addPreference(row)
+        if (!visible && present) profileGroup.removePreference(row)
+    }
+
+    private fun refreshStatus() {
+        refresh?.cancel()
+        val context = activity.applicationContext
+        refresh = CoroutineScope(Dispatchers.Main).launch {
+            while (true) {
+                val info = getCheckinServiceInfo(context)
+                setVisible(status, info.configuration.enabled)
+                val registered = info.lastCheckin > 0
+                setVisible(androidId, info.configuration.enabled && registered)
+                status.summary = if (registered) getString(R.string.checkin_last_registration,
+                    DateUtils.getRelativeTimeSpanString(info.lastCheckin, System.currentTimeMillis(), 0))
+                else getString(R.string.checkin_not_registered)
+                if (registered) androidId.summary = info.androidId.toString(16)
+                delay(UPDATE_INTERVAL)
             }
         }
     }
 
     companion object {
+        private const val IMPORT_PROFILE = 1
         private const val UPDATE_INTERVAL = 1000L
     }
 }

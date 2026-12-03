@@ -896,6 +896,10 @@
             android:exported="false" android:theme="@style/PlatformDashboard"
             android:label="@string/gms_settings_name" android:icon="@mipmap/ic_app_settings"
             android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
+        <activity android:name="org.microg.gms.ui.DeviceRegistrationActivity"
+            android:exported="false" android:theme="@style/PlatformDashboard"
+            android:label="@string/service_name_checkin" android:icon="@mipmap/ic_app_settings"
+            android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
         <activity android:name="org.microg.gms.ui.DashboardDetailActivity"
             android:exported="false" android:theme="@style/HoloSettingsBase"
             android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
