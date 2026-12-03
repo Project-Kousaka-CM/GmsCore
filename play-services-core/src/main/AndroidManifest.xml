@@ -877,7 +877,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
                 <action android:name="com.google.android.gms.settings.EXPOSURE_NOTIFICATION_SETTINGS" />
-                <action android:name="org.microg.gms.settings.CHECKIN_SETTINGS" />
                 <action android:name="org.microg.gms.settings.GCM_SETTINGS" />
                 <action android:name="org.microg.gms.settings.MICROG_APP_GCM_SETTINGS" />
 
@@ -897,9 +896,20 @@
             android:label="@string/gms_settings_name" android:icon="@mipmap/ic_app_settings"
             android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
         <activity android:name="org.microg.gms.ui.DeviceRegistrationActivity"
-            android:exported="false" android:theme="@style/PlatformDashboard"
+            android:exported="true" android:theme="@style/PlatformDashboard"
             android:label="@string/service_name_checkin" android:icon="@mipmap/ic_app_settings"
-            android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
+            android:process=":ui" android:taskAffinity="org.microg.gms.settings">
+            <intent-filter>
+                <action android:name="org.microg.gms.settings.CHECKIN_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter android:priority="1">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="org.microg.gms.settings.CHECKIN_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="x-gms-settings" android:host="checkin" />
+            </intent-filter>
+        </activity>
         <activity android:name="org.microg.gms.ui.DashboardDetailActivity"
             android:exported="false" android:theme="@style/HoloSettingsBase"
             android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
