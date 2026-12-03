@@ -16,7 +16,7 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <PreferenceCategory android:layout="@layout/preference_category_no_label" android:key="prefcat_header">
+    <PreferenceCategory app:layout="@layout/preference_category_no_label" android:key="prefcat_header">
         <Preference
             android:icon="@drawable/ic_check_list"
             android:summary="@string/self_check_desc"
@@ -59,13 +59,13 @@
                 android:targetPackage="@string/package_id" />
         </Preference>
     </PreferenceCategory>
-    <PreferenceCategory android:layout="@layout/preference_category_no_label" android:key="prefcat_other_services">
+    <PreferenceCategory app:layout="@layout/preference_category_no_label" android:key="prefcat_other_services">
         <Preference
             android:icon="@drawable/ic_map_marker"
             android:key="pref_location"
             android:title="@string/service_name_location"/>
     </PreferenceCategory>
-    <PreferenceCategory android:layout="@layout/preference_category_no_label" android:key="prefcat_footer">
+    <PreferenceCategory app:layout="@layout/preference_category_no_label" android:key="prefcat_footer">
         <Preference
             android:icon="@drawable/ic_info_outline"
             android:key="pref_about"
