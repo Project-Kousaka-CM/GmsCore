@@ -19,6 +19,12 @@
         android:protectionLevel="normal" />
 
     <application>
+        <activity android:name="org.microg.gms.ui.MainSettingsActivity">
+            <intent-filter>
+                <action android:name="com.google.android.gms.settings.EXPOSURE_NOTIFICATION_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <meta-data
             android:name="org.microg.gms.ui.settings.entry:nearby-exposurenotifications"
             android:value="org.microg.gms.nearby.exposurenotification.ui.ExposureNotificationsSettingsProvider" />

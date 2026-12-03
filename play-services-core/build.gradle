@@ -77,7 +77,7 @@ dependencies {
     vtmRuntimeOnly project(':play-services-maps-core-vtm')
     defaultRuntimeOnly project(':play-services-location-core-provider')
 
-    if (hasModule("nearby", true)) runtimeOnly project(':play-services-nearby-core-package')
+    if (hasModule("nearby", false)) runtimeOnly project(':play-services-nearby-core-package')
     if (hasModule("hms", false)) hmsRuntimeOnly project(':play-services-maps-core-hms')
 
     // AndroidX UI
