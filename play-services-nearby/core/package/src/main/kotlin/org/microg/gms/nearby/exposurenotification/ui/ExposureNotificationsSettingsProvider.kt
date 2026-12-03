@@ -11,7 +11,8 @@ import android.net.Uri
 import android.os.Build.VERSION.SDK_INT
 import androidx.annotation.Keep
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.navigation.NavController
+import androidx.navigation.NavGraph
+import androidx.navigation.NavInflater
 import com.google.android.gms.nearby.exposurenotification.ExposureNotificationClient
 import org.microg.gms.ui.settings.SettingsProvider
 import org.microg.gms.nearby.core.R
@@ -59,7 +60,7 @@ object ExposureNotificationsSettingsProvider : SettingsProvider {
         }
     }
 
-    override fun extendNavigation(navController: NavController) {
-        navController.graph.addAll(navController.navInflater.inflate(R.navigation.nav_nearby))
+    override fun extendNavigation(graph: NavGraph, inflater: NavInflater) {
+        graph.addAll(inflater.inflate(R.navigation.nav_nearby))
     }
 }

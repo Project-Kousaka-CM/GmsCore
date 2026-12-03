@@ -11,7 +11,8 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
-import androidx.navigation.NavController
+import androidx.navigation.NavGraph
+import androidx.navigation.NavInflater
 
 private const val TAG = "SettingsProvider"
 
@@ -21,7 +22,7 @@ interface SettingsProvider {
 
     fun preProcessSettingsIntent(intent: Intent)
 
-    fun extendNavigation(navController: NavController)
+    fun extendNavigation(graph: NavGraph, inflater: NavInflater)
 
     companion object {
         enum class Group {

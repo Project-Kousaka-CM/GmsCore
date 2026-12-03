@@ -35,8 +35,7 @@
     <fragment
         android:id="@+id/exposureNotificationsAppFragment"
         android:name="org.microg.gms.nearby.exposurenotification.ui.ExposureNotificationsAppFragment"
-        android:label="@string/service_name_exposure"
-        tools:layout="@layout/exposure_notifications_app_fragment">
+        android:label="@string/service_name_exposure">
         <argument
             android:name="package"
             app:argType="string" />

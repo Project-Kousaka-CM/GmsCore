@@ -55,9 +55,12 @@ public class MainSettingsActivity extends FragmentActivity {
 
         setContentView(R.layout.settings_root_activity);
 
-        for (SettingsProvider settingsProvider : getAllSettingsProviders(this)) {
-            settingsProvider.extendNavigation(getNavController());
+        NavController navigation = getNavController();
+        androidx.navigation.NavGraph graph = navigation.getNavInflater().inflate(R.navigation.nav_settings);
+        for (SettingsProvider provider : getAllSettingsProviders(this)) {
+            provider.extendNavigation(graph, navigation.getNavInflater());
         }
+        navigation.setGraph(graph);
 
         if (this instanceof DashboardDetailActivity && savedInstanceState == null) {
             getNavController().navigate(getIntent().getIntExtra("destination", 0), null,
