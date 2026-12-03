@@ -5,6 +5,7 @@
 
 package org.microg.gms.ui
 
+import android.graphics.PorterDuff
 import android.os.Bundle
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceGroup
 import com.google.android.gms.R
 import org.microg.gms.checkin.CheckinPreferences
 import org.microg.gms.gcm.GcmDatabase
@@ -72,6 +74,10 @@ class SettingsFragment : ResourceSettingsFragment() {
             summary = getString(org.microg.tools.ui.R.string.about_version_str, AboutFragment.getSelfVersion(context))
         }
 
+        for (i in 0 until preferenceScreen.preferenceCount) {
+            val group = preferenceScreen.getPreference(i) as? PreferenceGroup ?: continue
+            for (j in 0 until group.preferenceCount) group.getPreference(j).tintDashboardIcon()
+        }
         for (entry in getAllSettingsProviders(requireContext()).flatMap { it.getEntriesStatic(requireContext()) }) {
             entry.createPreference()
         }
@@ -97,11 +103,16 @@ class SettingsFragment : ResourceSettingsFragment() {
         return null
     }
 
+    private fun Preference.tintDashboardIcon() {
+        icon?.mutate()?.setColorFilter(0xffeeeeee.toInt(), PorterDuff.Mode.SRC_IN)
+    }
+
     private fun Preference.fillFromEntry(entry: SettingsProvider.Companion.Entry): Preference {
         key = entry.key
         title = entry.title
         summary = entry.summary
         icon = entry.icon
+        tintDashboardIcon()
         isPersistent = false
         isVisible = true
         setOnPreferenceClickListener {
