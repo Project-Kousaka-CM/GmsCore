@@ -16,7 +16,7 @@
         <item name="android:windowActionBar">true</item>
         <item name="android:windowNoTitle">false</item>
     </style>
-    <style name="HoloSettingsPreferences" parent="PreferenceThemeOverlay">
+    <style name="HoloSettingsPreferences">
         <item name="preferenceStyle">?android:attr/preferenceStyle</item>
         <item name="preferenceCategoryStyle">?android:attr/preferenceCategoryStyle</item>
         <item name="dialogPreferenceStyle">?android:attr/dialogPreferenceStyle</item>
@@ -25,7 +25,7 @@
         <item name="switchBarPreferenceStyle">@style/HoloSettingsSwitchBar</item>
         <item name="preferenceFragmentCompatStyle">@style/HoloSettingsList</item>
     </style>
-    <style name="HoloSettingsList" parent="PreferenceFragment.Material">
+    <style name="HoloSettingsList" parent="PreferenceFragment">
         <item name="android:divider">?android:attr/listDivider</item>
     </style>
     <style name="HoloSettingsSwitch">

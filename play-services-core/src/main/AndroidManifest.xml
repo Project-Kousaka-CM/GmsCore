@@ -908,13 +908,10 @@
             </intent-filter>
         </activity-alias>
 
-        <activity
+        <activity-alias
             android:name="org.microg.gms.ui.SettingsDashboardActivity"
-            android:icon="@mipmap/ic_app_settings"
-            android:label="Legacy microG Settings"
-            android:process=":ui"
-            android:roundIcon="@mipmap/ic_app_settings"
-            android:taskAffinity="org.microg.gms.settings" />
+            android:exported="false"
+            android:targetActivity="org.microg.gms.ui.MainSettingsActivity" />
 
         <!-- microG Settings embedded in System Settings on SDK 23 and newer -->
         <activity-alias
