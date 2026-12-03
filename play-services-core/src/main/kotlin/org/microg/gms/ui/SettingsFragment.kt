@@ -7,6 +7,10 @@ package org.microg.gms.ui
 
 import android.os.Bundle
 import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
@@ -21,11 +25,16 @@ import org.microg.gms.ui.settings.getAllSettingsProviders
 import org.microg.tools.ui.ResourceSettingsFragment
 
 class SettingsFragment : ResourceSettingsFragment() {
+    private var statusRefresh: Job? = null
     private val createdPreferences = mutableListOf<Preference>()
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
 
+        findPreference<Preference>("pref_self_check")!!.setOnPreferenceClickListener {
+            findNavController().navigate(R.id.openSelfcheck)
+            true
+        }
         findPreference<Preference>(PREF_ACCOUNTS)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
             findNavController().navigate(requireContext(), R.id.accountManagerFragment)
             true
@@ -104,20 +113,24 @@ class SettingsFragment : ResourceSettingsFragment() {
 
     override fun onResume() {
         super.onResume()
-        val context = requireContext()
-        if (GcmPrefs.get(requireContext()).isEnabled) {
-            val database = GcmDatabase(context)
-            val regCount = database.registrationList.size
-            database.close()
-            findPreference<Preference>(PREF_GCM)!!.summary = context.getString(org.microg.gms.base.core.R.string.service_status_enabled_short) + " - " + context.resources.getQuantityString(R.plurals.gcm_registered_apps_counter, regCount, regCount)
-        } else {
-            findPreference<Preference>(PREF_GCM)!!.setSummary(org.microg.gms.base.core.R.string.service_status_disabled_short)
-        }
-
-        findPreference<Preference>(PREF_CHECKIN)!!.setSummary(if (CheckinPreferences.isEnabled(requireContext())) org.microg.gms.base.core.R.string.service_status_enabled_short else org.microg.gms.base.core.R.string.service_status_disabled_short)
-        findPreference<Preference>(PREF_SNET)!!.setSummary(if (SafetyNetPreferences.isEnabled(requireContext())) org.microg.gms.base.core.R.string.service_status_enabled_short else org.microg.gms.base.core.R.string.service_status_disabled_short)
-
-        lifecycleScope.launchWhenResumed {
+        val context = requireContext().applicationContext
+        statusRefresh = viewLifecycleOwner.lifecycleScope.launch {
+            val summaries = withContext(Dispatchers.IO) {
+                val enabled = org.microg.gms.base.core.R.string.service_status_enabled_short
+                val disabled = org.microg.gms.base.core.R.string.service_status_disabled_short
+                val push = if (GcmPrefs.get(context).isEnabled) {
+                    val database = GcmDatabase(context)
+                    val count = try { database.registrationList.size } finally { database.close() }
+                    context.getString(enabled) + " - " +
+                        context.resources.getQuantityString(R.plurals.gcm_registered_apps_counter, count, count)
+                } else context.getString(disabled)
+                mapOf(
+                    PREF_GCM to push,
+                    PREF_CHECKIN to context.getString(if (CheckinPreferences.isEnabled(context)) enabled else disabled),
+                    PREF_SNET to context.getString(if (SafetyNetPreferences.isEnabled(context)) enabled else disabled)
+                )
+            }
+            for ((key, summary) in summaries) findPreference<Preference>(key)?.summary = summary
             val entries = getAllSettingsProviders(requireContext()).flatMap { it.getEntriesDynamic(requireContext()) }
             for (preference in createdPreferences) {
                 if (!entries.any { it.key == preference.key }) preference.isVisible = false
@@ -128,6 +141,11 @@ class SettingsFragment : ResourceSettingsFragment() {
                 else entry.createPreference()
             }
         }
+    }
+
+    override fun onPause() {
+        statusRefresh?.cancel()
+        super.onPause()
     }
 
     companion object {

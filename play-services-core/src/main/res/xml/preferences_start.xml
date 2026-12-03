@@ -18,42 +18,39 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <PreferenceCategory android:layout="@layout/preference_category_no_label" android:key="prefcat_header">
         <Preference
-            android:icon="@drawable/ic_check_list"
+            android:icon="@android:drawable/ic_menu_agenda"
             android:summary="@string/self_check_desc"
-            android:title="@string/self_check_title">
-            <intent
-                android:targetClass="org.microg.gms.ui.SelfCheckFragment$AsActivity"
-                android:targetPackage="@string/package_id" />
-        </Preference>
+            android:key="pref_self_check"
+            android:title="@string/self_check_title" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/prefcat_google_services" android:key="prefcat_google_services">
         <Preference
-            android:icon="@drawable/ic_manage_accounts"
+            android:icon="@android:drawable/ic_menu_myplaces"
             android:key="pref_accounts"
             android:summary="@string/pref_accounts_summary"
             android:title="@string/pref_accounts_title" />
         <Preference
-            android:icon="@drawable/ic_device_login"
+            android:icon="@android:drawable/ic_menu_manage"
             android:key="pref_checkin"
             android:title="@string/service_name_checkin" />
         <Preference
-            android:icon="@drawable/ic_cloud_bell"
+            android:icon="@android:drawable/ic_dialog_email"
             android:key="pref_gcm"
             android:title="@string/service_name_mcs" />
         <Preference
-            android:icon="@drawable/ic_certificate"
+            android:icon="@android:drawable/ic_lock_lock"
             android:key="pref_snet"
             android:title="@string/service_name_device_attestation" />
         <Preference
-            android:icon="@drawable/ic_shop"
+            android:icon="@android:drawable/ic_menu_view"
             android:key="pref_vending"
             android:title="@string/service_name_vending" />
         <Preference
-            android:icon="@drawable/ic_work"
+            android:icon="@android:drawable/ic_menu_preferences"
             android:key="pref_work_profile"
             android:title="@string/service_name_work_profile" />
         <Preference
-            android:icon="@drawable/dots_horizontal"
+            android:icon="@android:drawable/ic_menu_more"
             android:key="pref_google_more"
             android:title="@string/pref_more_settings"
             app:isPreferenceVisible="false">
@@ -64,13 +61,13 @@
     </PreferenceCategory>
     <PreferenceCategory android:layout="@layout/preference_category_no_label" android:key="prefcat_other_services">
         <Preference
-            android:icon="@drawable/ic_map_marker"
+            android:icon="@android:drawable/ic_menu_mylocation"
             android:key="pref_location"
             android:title="@string/service_name_location"/>
     </PreferenceCategory>
     <PreferenceCategory android:layout="@layout/preference_category_no_label" android:key="prefcat_footer">
         <Preference
-            android:icon="@drawable/ic_info_outline"
+            android:icon="@android:drawable/ic_menu_info_details"
             android:key="pref_about"
             android:title="@string/pref_about_title" />
     </PreferenceCategory>

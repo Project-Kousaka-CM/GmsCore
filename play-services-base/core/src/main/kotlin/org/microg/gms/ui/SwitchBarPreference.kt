@@ -8,7 +8,8 @@ package org.microg.gms.ui
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import androidx.appcompat.widget.SwitchCompat
+import android.widget.CompoundButton
+import android.widget.Switch
 import androidx.core.content.res.TypedArrayUtils
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.TwoStatePreference
@@ -36,7 +37,7 @@ class SwitchBarPreference : TwoStatePreference {
         super.onBindViewHolder(holder)
         holder.isDividerAllowedBelow = false
         holder.isDividerAllowedAbove = false
-        val switch = holder.findViewById(R.id.switch_widget) as SwitchCompat
+        val switch = holder.findViewById(R.id.switch_widget) as CompoundButton
         switch.setOnCheckedChangeListener(null)
         switch.isChecked = isChecked
         switch.setOnCheckedChangeListener { view, isChecked ->
@@ -46,6 +47,7 @@ class SwitchBarPreference : TwoStatePreference {
             }
             this.isChecked = isChecked
         }
+        if (switch is Switch) return // The Holo switch renders its own checked and disabled states.
         val frame = if (frameId == 0) null else holder.findViewById(frameId)
         val backgroundView = frame ?: holder.itemView
         val (backgroundDrawable, backgroundColorAttribute) = when {
