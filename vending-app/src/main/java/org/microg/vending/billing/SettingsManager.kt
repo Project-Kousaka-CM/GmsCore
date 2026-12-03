@@ -8,7 +8,7 @@ package org.microg.vending.billing
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
-import androidx.preference.PreferenceManager
+import android.preference.PreferenceManager
 
 // TODO: Better name?
 private const val AUTH_STATUS_KEY = "key_auth_status"
