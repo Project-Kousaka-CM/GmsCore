@@ -206,9 +206,9 @@
 
     <!-- More -->
 
-    <fragment
+    <activity
         android:id="@+id/googleMoreFragment"
-        android:name="org.microg.gms.ui.GoogleMoreFragment"
+        android:name="org.microg.gms.ui.GoogleMoreFragment$AsActivity"
         android:label="@string/gms_settings_name" />
 
     <!-- About -->

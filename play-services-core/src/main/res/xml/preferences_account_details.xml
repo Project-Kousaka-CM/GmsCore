@@ -1,54 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <Preference
-        app:iconSpaceReserved="false"
-        app:key="pref_account_details_header"
-        app:selectable="false" />
+        android:key="pref_account_details_header"
+        android:selectable="false" />
 
     <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/prefcat_account_timeline_title">
+        android:title="@string/prefcat_account_timeline_title">
 
-        <SwitchPreferenceCompat
-            app:iconSpaceReserved="false"
-            app:key="pref_account_timeline"
-            app:persistent="false"
-            app:summary="@string/pref_account_timeline_summary"
-            app:title="@string/pref_account_timeline_title" />
+        <SwitchPreference
+            android:key="pref_account_timeline"
+            android:persistent="false"
+            android:summary="@string/pref_account_timeline_summary"
+            android:title="@string/pref_account_timeline_title" />
 
-        <SwitchPreferenceCompat
-            app:iconSpaceReserved="false"
-            app:key="pref_account_timeline_upload"
-            app:persistent="false"
-            app:summary="@string/pref_account_timeline_upload_summary"
-            app:title="@string/pref_account_timeline_upload_title" />
+        <SwitchPreference
+            android:key="pref_account_timeline_upload"
+            android:persistent="false"
+            android:summary="@string/pref_account_timeline_upload_summary"
+            android:title="@string/pref_account_timeline_upload_title" />
 
-        <Preference
-            app:icon="@drawable/ic_circle_warn"
-            app:iconSpaceReserved="false"
-            app:isPreferenceVisible="false"
-            app:key="pref_account_timeline_device_notice"
-            app:selectable="false"
+        <Preference android:icon="@drawable/holo_ic_circle_warn"
+            android:key="pref_account_timeline_device_notice"
+            android:selectable="false"
             tools:summary="@string/pref_account_timeline_disabled_on_device"
-            tools:isPreferenceVisible="true" />
+            tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
         <Preference
-            app:iconSpaceReserved="false"
-            app:selectable="false"
-            app:summary="@string/pref_account_timeline_cloud_notice" />
+            android:selectable="false"
+            android:summary="@string/pref_account_timeline_cloud_notice" />
 
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:title="@string/prefcat_account_settings_title">
+        android:title="@string/prefcat_account_settings_title">
 
         <Preference
-            app:iconSpaceReserved="false"
-            app:key="pref_account_system_sync"
-            app:title="@string/pref_account_system_sync_title" />
+            android:key="pref_account_system_sync"
+            android:title="@string/pref_account_system_sync_title" />
 
     </PreferenceCategory>
 

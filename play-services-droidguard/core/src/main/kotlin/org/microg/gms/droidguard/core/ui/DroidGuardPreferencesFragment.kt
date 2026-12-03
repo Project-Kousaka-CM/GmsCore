@@ -7,19 +7,19 @@ package org.microg.gms.droidguard.core.ui
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.EditTextPreference
+import android.preference.CheckBoxPreference
+import org.microg.gms.ui.NativePreferencePage
+import android.preference.TwoStatePreference
 import org.microg.gms.droidguard.core.DroidGuardPreferences
 import org.microg.gms.droidguard.core.DroidGuardPreferences.Mode.Embedded
 import org.microg.gms.droidguard.core.DroidGuardPreferences.Mode.Network
 import org.microg.gms.droidguard.core.R
-import org.microg.gms.base.core.R.drawable.ic_radio_checked
-import org.microg.gms.base.core.R.drawable.ic_radio_unchecked
 
-class DroidGuardPreferencesFragment : PreferenceFragmentCompat() {
-    private lateinit var modeEmbedded: Preference
-    private lateinit var modeNetwork: ContainedEditTextPreference
+class DroidGuardPreferencesFragment : NativePreferencePage() {
+    private lateinit var modeEmbedded: CheckBoxPreference
+    private lateinit var modeNetwork: CheckBoxPreference
+    private lateinit var server: EditTextPreference
     private lateinit var blockHardwareAttestation: TwoStatePreference
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -28,22 +28,25 @@ class DroidGuardPreferencesFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        modeEmbedded = preferenceScreen.findPreference("pref_droidguard_mode_embedded") ?: modeEmbedded
-        modeNetwork = preferenceScreen.findPreference("pref_droidguard_mode_network") ?: modeNetwork
-        blockHardwareAttestation = preferenceScreen.findPreference("pref_droidguard_block_hw_attestation") ?: blockHardwareAttestation
-        modeEmbedded.setOnPreferenceClickListener {
-            DroidGuardPreferences.setMode(it.context, Embedded)
+        modeEmbedded = findPreference("pref_droidguard_mode_embedded") ?: modeEmbedded
+        modeNetwork = findPreference("pref_droidguard_mode_network") ?: modeNetwork
+        server = findPreference<EditTextPreference>("pref_droidguard_server")
+        server.editText.hint = "https://example.com/droidguard/"
+        blockHardwareAttestation = findPreference("pref_droidguard_block_hw_attestation") ?: blockHardwareAttestation
+        modeEmbedded.setOnPreferenceChangeListener { row, _ ->
+            DroidGuardPreferences.setMode(row.context, Embedded)
             updateConfiguration()
-            true
+            false
         }
-        modeNetwork.setOnPreferenceClickListener {
-            DroidGuardPreferences.setMode(it.context, Network)
-            modeNetwork.editRequestFocus()
+        modeNetwork.setOnPreferenceChangeListener { row, _ ->
+            DroidGuardPreferences.setMode(row.context, Network)
             updateConfiguration()
-            true
+            false
         }
-        modeNetwork.textChangedListener = {
-            DroidGuardPreferences.setNetworkServerUrl(requireContext(), it)
+        server.setOnPreferenceChangeListener { _, value ->
+            DroidGuardPreferences.setNetworkServerUrl(requireContext(), value as String)
+            server.summary = value
+            true
         }
         blockHardwareAttestation.setOnPreferenceChangeListener { _, newValue ->
             DroidGuardPreferences.setHardwareAttestationBlocked(requireContext(), newValue as Boolean)
@@ -56,11 +59,11 @@ class DroidGuardPreferencesFragment : PreferenceFragmentCompat() {
 
     fun updateConfiguration() {
         val mode = DroidGuardPreferences.getMode(requireContext())
-        modeEmbedded.setIcon(if (mode == Embedded) ic_radio_checked else ic_radio_unchecked)
-        modeNetwork.setIcon(if (mode == Network) ic_radio_checked else ic_radio_unchecked)
-        modeNetwork.text = DroidGuardPreferences.getNetworkServerUrl(requireContext()) ?: ""
-        modeNetwork.editable = mode == Network
-        modeNetwork.hint = "https://example.com/droidguard/"
+        modeEmbedded.isChecked = mode == Embedded
+        modeNetwork.isChecked = mode == Network
+        server.text = DroidGuardPreferences.getNetworkServerUrl(requireContext()) ?: ""
+        server.summary = server.text
+        server.isEnabled = mode == Network
         blockHardwareAttestation.isEnabled = mode == Embedded
     }
 }

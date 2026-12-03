@@ -12,21 +12,15 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.AttributeSet
 import android.util.Log
-import android.view.View
-import android.widget.ImageView
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.preference.Preference
-import androidx.preference.PreferenceViewHolder
+import android.preference.Preference
 import org.microg.gms.base.core.R
 
 class AppHeadingPreference : AppPreference, Preference.OnPreferenceClickListener {
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : super(context, attrs, defStyleAttr, defStyleRes)
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
     constructor(context: Context) : super(context)
 
     init {
-        layoutResource = R.layout.preference_app_heading
         onPreferenceClickListener = this
     }
 

@@ -17,9 +17,8 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.SwitchPreferenceCompat
+import android.preference.Preference
+import android.preference.SwitchPreference
 import com.google.android.gms.R
 import kotlinx.coroutines.launch
 import org.microg.gms.auth.AuthConstants
@@ -36,10 +35,10 @@ private const val PREF_ACCOUNT_TIMELINE_UPLOAD = "pref_account_timeline_upload"
 private const val PREF_ACCOUNT_TIMELINE_DEVICE_NOTICE = "pref_account_timeline_device_notice"
 private const val PREF_ACCOUNT_SYSTEM_SYNC = "pref_account_system_sync"
 
-class AccountDetailsFragment : PreferenceFragmentCompat() {
+class AccountDetailsFragment : NativePreferencePage() {
     private lateinit var account: Account
-    private lateinit var timeline: SwitchPreferenceCompat
-    private lateinit var timelineUpload: SwitchPreferenceCompat
+    private lateinit var timeline: SwitchPreference
+    private lateinit var timelineUpload: SwitchPreference
     private lateinit var deviceNotice: Preference
     private var accountSettings: ManagedAccountLocationSettings? = null
     private var requestId = 0
@@ -59,7 +58,7 @@ class AccountDetailsFragment : PreferenceFragmentCompat() {
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        setPreferencesFromResource(R.xml.preferences_account_details, rootKey)
+        addPreferencesFromResource(R.xml.preferences_account_details)
         account = Account(
             requireArguments().getString(ARG_ACCOUNT_DETAILS_NAME).orEmpty(),
             AuthConstants.DEFAULT_ACCOUNT_TYPE

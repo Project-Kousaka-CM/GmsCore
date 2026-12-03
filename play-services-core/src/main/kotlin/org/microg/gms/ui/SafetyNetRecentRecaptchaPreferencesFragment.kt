@@ -3,13 +3,12 @@ package org.microg.gms.ui
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.text.format.DateUtils
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
 import com.google.android.gms.R
 import org.microg.gms.safetynet.SafetyNetSummary
 
 
-class SafetyNetRecentRecaptchaPreferencesFragment : PreferenceFragmentCompat() {
+class SafetyNetRecentRecaptchaPreferencesFragment : NativePreferencePage() {
 
     lateinit var snetSummary: SafetyNetSummary
 
@@ -20,10 +19,10 @@ class SafetyNetRecentRecaptchaPreferencesFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        val requestType: Preference = preferenceScreen.findPreference("pref_request_type")!!
-        val time : Preference = preferenceScreen.findPreference("pref_time")!!
-        val status : Preference = preferenceScreen.findPreference("pref_status")!!
-        val token : Preference = preferenceScreen.findPreference("pref_token")!!
+        val requestType: Preference = findPreference("pref_request_type")!!
+        val time : Preference = findPreference("pref_time")!!
+        val status : Preference = findPreference("pref_status")!!
+        val token : Preference = findPreference("pref_token")!!
 
         requestType.summary = "RECAPTCHA"
 

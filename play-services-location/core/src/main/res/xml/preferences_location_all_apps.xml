@@ -4,16 +4,14 @@
   -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
     <Preference
         android:key="pref_location_apps_all_progress"
-        android:layout="@layout/preference_progress_bar"
-        app:allowDividerBelow="false" />
-    <PreferenceCategory
-        android:key="prefcat_location_apps"
+        android:layout="@layout/preference_progress_bar" />
+    <PreferenceCategory android:key="prefcat_location_apps"
         android:layout="@layout/preference_category_no_label"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </PreferenceCategory>
 
 </PreferenceScreen>

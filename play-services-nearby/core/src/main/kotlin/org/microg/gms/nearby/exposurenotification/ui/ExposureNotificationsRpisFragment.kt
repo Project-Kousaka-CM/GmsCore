@@ -8,36 +8,20 @@ package org.microg.gms.nearby.exposurenotification.ui
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.recyclerview.widget.RecyclerView
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import org.microg.gms.ui.NativePreferencePage
 import org.microg.gms.nearby.core.R
 import org.microg.gms.nearby.exposurenotification.ExposureDatabase
-import org.microg.gms.ui.buildAlertDialog
 
 @TargetApi(21)
-class ExposureNotificationsRpisFragment : PreferenceFragmentCompat() {
+class ExposureNotificationsRpisFragment : NativePreferencePage() {
     private lateinit var histogramCategory: PreferenceCategory
     private lateinit var histogram: DotChartPreference
     private lateinit var deleteAll: Preference
     private lateinit var exportDb: Preference
-
-    override fun onCreateRecyclerView(
-        inflater: LayoutInflater,
-        parent: ViewGroup,
-        savedInstanceState: Bundle?
-    ): RecyclerView {
-        return super.onCreateRecyclerView(inflater, parent, savedInstanceState).apply {
-            // Allow drawing under system navbar / status bar
-            fitsSystemWindows = true
-            clipToPadding = false
-        }
-    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_exposure_notifications_rpis)
@@ -45,14 +29,14 @@ class ExposureNotificationsRpisFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        histogramCategory = preferenceScreen.findPreference("prefcat_exposure_rpi_histogram") ?: histogramCategory
-        histogram = preferenceScreen.findPreference("pref_exposure_rpi_histogram") ?: histogram
-        deleteAll = preferenceScreen.findPreference("pref_exposure_rpi_delete_all") ?: deleteAll
-        exportDb = preferenceScreen.findPreference("pref_exposure_export_database") ?: exportDb
+        histogramCategory = findPreference("prefcat_exposure_rpi_histogram") ?: histogramCategory
+        histogram = findPreference("pref_exposure_rpi_histogram") ?: histogram
+        deleteAll = findPreference("pref_exposure_rpi_delete_all") ?: deleteAll
+        exportDb = findPreference("pref_exposure_export_database") ?: exportDb
         deleteAll.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            requireContext().buildAlertDialog()
+            android.app.AlertDialog.Builder(requireContext())
                     .setTitle(R.string.pref_exposure_rpi_delete_all_title)
-                    .setView(R.layout.exposure_notifications_confirm_delete)
+                    .setView(layoutInflater.inflate(R.layout.exposure_notifications_confirm_delete, null))
                     .setPositiveButton(R.string.pref_exposure_rpi_delete_all_warning_confirm_button) { _, _ ->
                         lifecycleScope.launchWhenStarted {
                             ExposureDatabase.with(requireContext()) { it.deleteAllCollectedAdvertisements() }

@@ -9,9 +9,8 @@ import android.accounts.AccountManager
 import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.SwitchPreferenceCompat
+import android.preference.Preference
+import android.preference.SwitchPreference
 import com.google.android.gms.R
 import org.microg.gms.auth.AuthConstants
 import org.microg.gms.games.GameProfileSettings
@@ -19,10 +18,10 @@ import org.microg.gms.games.GamesConfigurationService
 import org.microg.gms.games.ui.GamePlayDataActivity
 import org.microg.gms.settings.SettingsContract
 
-class GameProfileFragment : PreferenceFragmentCompat() {
+class GameProfileFragment : NativePreferencePage() {
 
-    private lateinit var autoCreatePlayerEnabled: SwitchBarPreference
-    private lateinit var allowUploadGamePlayed: SwitchPreferenceCompat
+    private lateinit var autoCreatePlayerEnabled: SwitchPreference
+    private lateinit var allowUploadGamePlayed: SwitchPreference
     private lateinit var changeDefaultAccountPreference: Preference
     private lateinit var deletePlayGamesAccountPreference: Preference
 
@@ -33,7 +32,7 @@ class GameProfileFragment : PreferenceFragmentCompat() {
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
 
-        autoCreatePlayerEnabled = preferenceScreen.findPreference(SettingsContract.GameProfile.ALLOW_CREATE_PLAYER) ?: autoCreatePlayerEnabled
+        autoCreatePlayerEnabled = findPreference(SettingsContract.GameProfile.ALLOW_CREATE_PLAYER) ?: autoCreatePlayerEnabled
         autoCreatePlayerEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             lifecycleScope.launchWhenResumed {
                 if (newValue is Boolean) {
@@ -44,7 +43,7 @@ class GameProfileFragment : PreferenceFragmentCompat() {
             true
         }
 
-        allowUploadGamePlayed = preferenceScreen.findPreference(SettingsContract.GameProfile.ALLOW_UPLOAD_GAME_PLAYED) ?: allowUploadGamePlayed
+        allowUploadGamePlayed = findPreference(SettingsContract.GameProfile.ALLOW_UPLOAD_GAME_PLAYED) ?: allowUploadGamePlayed
         allowUploadGamePlayed.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             lifecycleScope.launchWhenResumed {
                 if (newValue is Boolean) {
@@ -55,13 +54,13 @@ class GameProfileFragment : PreferenceFragmentCompat() {
             true
         }
 
-        changeDefaultAccountPreference = preferenceScreen.findPreference(PREF_CHANGE_DEFAULT_ACCOUNT) ?: changeDefaultAccountPreference
+        changeDefaultAccountPreference = findPreference(PREF_CHANGE_DEFAULT_ACCOUNT) ?: changeDefaultAccountPreference
         changeDefaultAccountPreference.setOnPreferenceClickListener {
             GamePlayDataActivity.createIntent(requireContext(), GamePlayDataActivity.TYPE_CHANGED)
             true
         }
 
-        deletePlayGamesAccountPreference = preferenceScreen.findPreference(PREF_DELETE_GAME_ACCOUNT) ?: deletePlayGamesAccountPreference
+        deletePlayGamesAccountPreference = findPreference(PREF_DELETE_GAME_ACCOUNT) ?: deletePlayGamesAccountPreference
         deletePlayGamesAccountPreference.setOnPreferenceClickListener {
             GamePlayDataActivity.createIntent(requireContext(), GamePlayDataActivity.TYPE_DELETED)
             true

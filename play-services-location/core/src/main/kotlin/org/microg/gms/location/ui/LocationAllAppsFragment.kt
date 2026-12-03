@@ -11,9 +11,9 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import org.microg.gms.ui.NativePreferencePage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.microg.gms.location.manager.LocationAppsDatabase
@@ -22,7 +22,7 @@ import org.microg.gms.ui.getApplicationInfoIfExists
 import org.microg.gms.ui.navigate
 import org.microg.gms.location.core.R
 
-class LocationAllAppsFragment : PreferenceFragmentCompat() {
+class LocationAllAppsFragment : NativePreferencePage() {
     private lateinit var progress: Preference
     private lateinit var locationApps: PreferenceCategory
     private lateinit var database: LocationAppsDatabase
@@ -34,8 +34,8 @@ class LocationAllAppsFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_location_all_apps)
-        progress = preferenceScreen.findPreference("pref_location_apps_all_progress") ?: progress
-        locationApps = preferenceScreen.findPreference("prefcat_location_apps") ?: locationApps
+        progress = findPreference("pref_location_apps_all_progress") ?: progress
+        locationApps = findPreference("prefcat_location_apps") ?: locationApps
     }
 
     override fun onResume() {

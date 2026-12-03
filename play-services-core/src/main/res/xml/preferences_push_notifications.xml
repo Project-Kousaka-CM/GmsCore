@@ -4,39 +4,35 @@
   -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:title="Push notifications">
 
-    <org.microg.gms.ui.SwitchBarPreference
+    <SwitchPreference
         android:title="@string/gcm_enable_switch"
         android:key="pref_push_enabled"
         android:persistent="false" />
 
     <PreferenceCategory
         android:key="prefcat_push_apps"
-        android:title="@string/prefcat_push_apps_title"
-        app:iconSpaceReserved="false">
+        android:title="@string/prefcat_push_apps_title">
         <Preference
             android:enabled="false"
             android:key="pref_push_apps_none"
             android:title="@string/list_no_item_none" />
         <Preference
-            android:icon="@drawable/ic_expand_apps"
+            android:icon="@drawable/holo_ic_expand_apps"
             android:key="pref_push_apps_all"
             android:order="5"
             android:title="@string/list_item_see_all" />
     </PreferenceCategory>
     <PreferenceCategory
         android:key="prefcat_push_status"
-        android:layout="@layout/preference_category_no_label"
-        app:iconSpaceReserved="false">
+        android:layout="@layout/preference_category_no_label">
         <Preference
             android:key="pref_push_status"
             android:enabled="false"
             android:title="@string/pref_info_status"
-            tools:summary="Connected since 15 minutes ago"
-            app:iconSpaceReserved="false" />
+            tools:summary="Connected since 15 minutes ago" />
     </PreferenceCategory>
     <PreferenceCategory android:layout="@layout/preference_category_no_label">
         <org.microg.gms.ui.FooterPreference

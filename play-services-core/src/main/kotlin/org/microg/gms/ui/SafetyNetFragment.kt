@@ -5,6 +5,7 @@
 
 package org.microg.gms.ui
 
+import android.preference.SwitchPreference
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
@@ -14,9 +15,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
 import com.android.volley.Request
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
@@ -43,8 +43,8 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
-class SafetyNetFragment : PreferenceFragmentCompat() {
-    private lateinit var switchBarPreference: SwitchBarPreference
+class SafetyNetFragment : NativePreferencePage() {
+    private lateinit var switchBarPreference: SwitchPreference
     private lateinit var runReCaptcha: Preference
     private lateinit var runReCaptchaEnterprise: Preference
     private lateinit var apps: PreferenceCategory
@@ -55,13 +55,13 @@ class SafetyNetFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_safetynet)
 
-        switchBarPreference = preferenceScreen.findPreference("pref_safetynet_enabled") ?: switchBarPreference
-        runReCaptcha = preferenceScreen.findPreference("pref_recaptcha_run_test") ?: runReCaptcha
-        runReCaptchaEnterprise = preferenceScreen.findPreference("pref_recaptcha_enterprise_run_test") ?: runReCaptchaEnterprise
-        apps = preferenceScreen.findPreference("prefcat_safetynet_apps") ?: apps
-        appsAll = preferenceScreen.findPreference("pref_safetynet_apps_all") ?: appsAll
-        appsNone = preferenceScreen.findPreference("pref_safetynet_apps_none") ?: appsNone
-        droidguardUnsupported = preferenceScreen.findPreference("pref_droidguard_unsupported") ?: droidguardUnsupported
+        switchBarPreference = findPreference("pref_safetynet_enabled") ?: switchBarPreference
+        runReCaptcha = findPreference("pref_recaptcha_run_test") ?: runReCaptcha
+        runReCaptchaEnterprise = findPreference("pref_recaptcha_enterprise_run_test") ?: runReCaptchaEnterprise
+        apps = findPreference("prefcat_safetynet_apps") ?: apps
+        appsAll = findPreference("pref_safetynet_apps_all") ?: appsAll
+        appsNone = findPreference("pref_safetynet_apps_none") ?: appsNone
+        droidguardUnsupported = findPreference("pref_droidguard_unsupported") ?: droidguardUnsupported
 
         runReCaptcha.isVisible = RECAPTCHA_SITE_KEY != null
         runReCaptchaEnterprise.isVisible = RECAPTCHA_ENTERPRISE_SITE_KEY != null
@@ -80,7 +80,7 @@ class SafetyNetFragment : PreferenceFragmentCompat() {
 
     private fun runReCaptchaAttest() {
         val context = context ?: return
-        runReCaptcha.setIcon(R.drawable.ic_circle_pending)
+        runReCaptcha.setIcon(R.drawable.holo_ic_circle_pending)
         runReCaptcha.setSummary(R.string.pref_test_summary_running)
         lifecycleScope.launchWhenResumed {
             try {
@@ -119,7 +119,7 @@ class SafetyNetFragment : PreferenceFragmentCompat() {
                     }
             } catch (e: Exception) {
                 runReCaptcha.summary = getString(R.string.pref_test_summary_failed, e.message)
-                runReCaptcha.icon = ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                runReCaptcha.icon = ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
             }
             updateContent()
         }
@@ -127,7 +127,7 @@ class SafetyNetFragment : PreferenceFragmentCompat() {
 
     private fun runReCaptchaEnterpriseAttest() {
         val context = context ?: return
-        runReCaptchaEnterprise.setIcon(R.drawable.ic_circle_pending)
+        runReCaptchaEnterprise.setIcon(R.drawable.holo_ic_circle_pending)
         runReCaptchaEnterprise.setSummary(R.string.pref_test_summary_running)
         lifecycleScope.launchWhenResumed {
             try {
@@ -175,7 +175,7 @@ class SafetyNetFragment : PreferenceFragmentCompat() {
                     }
             } catch (e: Exception) {
                 runReCaptchaEnterprise.summary = getString(R.string.pref_test_summary_failed, e.message)
-                runReCaptchaEnterprise.icon = ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                runReCaptchaEnterprise.icon = ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
             }
             updateContent()
         }

@@ -26,7 +26,7 @@
     </PreferenceCategory>
     <PreferenceCategory android:layout="@layout/preference_category_no_label">
         <org.microg.gms.ui.TextPreference
-            android:icon="@drawable/ic_info_outline"
+            android:icon="@drawable/holo_ic_info_outline"
             android:selectable="false"
             android:summary="@string/pref_exposure_rpis_details_summary" />
     </PreferenceCategory>

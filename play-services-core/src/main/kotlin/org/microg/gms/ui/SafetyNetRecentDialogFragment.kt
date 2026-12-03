@@ -6,8 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams
-import android.widget.ListView
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.add
@@ -42,7 +40,7 @@ class SafetyNetRecentDialogFragment : DialogFragment(R.layout.safety_net_recent_
                         R.id.actual_content,
                         args = arguments
                     )
-                    RECAPTCHA_ENTERPRISE -> add<SafetyNetRecentRecaptchaPreferencesFragment>(
+                    RECAPTCHA_ENTERPRISE -> add<SafetyNetRecentRecaptchaEnterprisePreferencesFragment>(
                         R.id.actual_content,
                         args = arguments
                     )
@@ -50,6 +48,7 @@ class SafetyNetRecentDialogFragment : DialogFragment(R.layout.safety_net_recent_
             }
         }
 
+        dialog?.setTitle(R.string.pref_safetynet_recent_uses)
         dialog?.window?.apply {
             attributes = attributes.apply {
                 width = LayoutParams.MATCH_PARENT

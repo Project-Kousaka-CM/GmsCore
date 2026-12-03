@@ -10,11 +10,9 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.SwitchPreferenceCompat
-import androidx.preference.isEmpty
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import android.preference.SwitchPreference
 import com.google.android.gms.R
 import org.microg.gms.safetynet.SafetyNetDatabase
 import org.microg.gms.safetynet.SafetyNetRequestType.ATTESTATION
@@ -23,11 +21,11 @@ import org.microg.gms.safetynet.SafetyNetRequestType.RECAPTCHA_ENTERPRISE
 import org.microg.gms.vending.PlayIntegrityData
 import org.microg.gms.vending.VendingPreferences
 
-class SafetyNetAppFragment : PreferenceFragmentCompat() {
+class SafetyNetAppFragment : NativePreferencePage() {
     private lateinit var appHeadingPreference: AppHeadingPreference
     private lateinit var recents: PreferenceCategory
     private lateinit var recentsNone: Preference
-    private lateinit var allowRequests: SwitchPreferenceCompat
+    private lateinit var allowRequests: SwitchPreference
     private val packageName: String?
         get() = arguments?.getString("package")
 
@@ -37,10 +35,10 @@ class SafetyNetAppFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        appHeadingPreference = preferenceScreen.findPreference("pref_safetynet_app_heading") ?: appHeadingPreference
-        recents = preferenceScreen.findPreference("prefcat_safetynet_recent_list") ?: recents
-        recentsNone = preferenceScreen.findPreference("pref_safetynet_recent_none") ?: recentsNone
-        allowRequests = preferenceScreen.findPreference("pref_device_attestation_app_allow_requests") ?: allowRequests
+        appHeadingPreference = findPreference("pref_safetynet_app_heading") ?: appHeadingPreference
+        recents = findPreference("prefcat_safetynet_recent_list") ?: recents
+        recentsNone = findPreference("pref_safetynet_recent_none") ?: recentsNone
+        allowRequests = findPreference("pref_device_attestation_app_allow_requests") ?: allowRequests
         allowRequests.setOnPreferenceChangeListener { _, newValue ->
             val playIntegrityDataSet = loadPlayIntegrityData()
             val integrityData = packageName?.let { packageName -> playIntegrityDataSet.find { packageName == it.packageName } }
@@ -120,7 +118,7 @@ class SafetyNetAppFragment : PreferenceFragmentCompat() {
                 )
                 preference.title = date
                 preference.summary = piContent.lastResult
-                preference.icon = if (piContent.lastStatus) ContextCompat.getDrawable(context, R.drawable.ic_circle_check) else ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                preference.icon = if (piContent.lastStatus) ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_check) else ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
                 recents.addPreference(preference)
             }
             recentsNone.isVisible = summaries.isEmpty() && piContent == null

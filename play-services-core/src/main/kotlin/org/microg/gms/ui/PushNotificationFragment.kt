@@ -5,6 +5,7 @@
 
 package org.microg.gms.ui
 
+import android.preference.SwitchPreference
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
@@ -15,9 +16,8 @@ import android.view.MenuItem
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
 import com.google.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,8 +26,8 @@ import org.microg.gms.gcm.GcmDatabase
 import org.microg.gms.gcm.GcmPrefs
 import org.microg.gms.gcm.getGcmServiceInfo
 
-class PushNotificationFragment : PreferenceFragmentCompat() {
-    private lateinit var switchBarPreference: SwitchBarPreference
+class PushNotificationFragment : NativePreferencePage() {
+    private lateinit var switchBarPreference: SwitchPreference
     private lateinit var pushStatusCategory: PreferenceCategory
     private lateinit var pushStatus: Preference
     private lateinit var pushApps: PreferenceCategory
@@ -48,12 +48,12 @@ class PushNotificationFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        switchBarPreference = preferenceScreen.findPreference("pref_push_enabled") ?: switchBarPreference
-        pushStatusCategory = preferenceScreen.findPreference("prefcat_push_status") ?: pushStatusCategory
-        pushStatus = preferenceScreen.findPreference("pref_push_status") ?: pushStatus
-        pushApps = preferenceScreen.findPreference("prefcat_push_apps") ?: pushApps
-        pushAppsAll = preferenceScreen.findPreference("pref_push_apps_all") ?: pushAppsAll
-        pushAppsNone = preferenceScreen.findPreference("pref_push_apps_none") ?: pushAppsNone
+        switchBarPreference = findPreference("pref_push_enabled") ?: switchBarPreference
+        pushStatusCategory = findPreference("prefcat_push_status") ?: pushStatusCategory
+        pushStatus = findPreference("pref_push_status") ?: pushStatus
+        pushApps = findPreference("prefcat_push_apps") ?: pushApps
+        pushAppsAll = findPreference("pref_push_apps_all") ?: pushAppsAll
+        pushAppsNone = findPreference("pref_push_apps_none") ?: pushAppsNone
         pushAppsAll.setOnPreferenceClickListener {
             findNavController().navigate(requireContext(), R.id.openAllGcmApps)
             true

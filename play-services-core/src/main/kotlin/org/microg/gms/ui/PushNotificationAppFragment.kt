@@ -8,19 +8,18 @@ package org.microg.gms.ui
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.text.format.DateUtils
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import android.preference.TwoStatePreference
 import com.google.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.microg.gms.gcm.GcmDatabase
 import org.microg.gms.gcm.PushRegisterManager
 
-class PushNotificationAppFragment : PreferenceFragmentCompat() {
+class PushNotificationAppFragment : NativePreferencePage() {
     private lateinit var appHeadingPreference: AppHeadingPreference
     private lateinit var wakeForDelivery: TwoStatePreference
     private lateinit var allowRegister: TwoStatePreference
@@ -43,12 +42,12 @@ class PushNotificationAppFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        appHeadingPreference = preferenceScreen.findPreference("pref_push_app_heading") ?: appHeadingPreference
-        wakeForDelivery = preferenceScreen.findPreference("pref_push_app_wake_for_delivery") ?: wakeForDelivery
-        allowRegister = preferenceScreen.findPreference("pref_push_app_allow_register") ?: allowRegister
-        unregister = preferenceScreen.findPreference("pref_push_app_unregister") ?: unregister
-        unregisterCat = preferenceScreen.findPreference("prefcat_push_app_unregister") ?: unregisterCat
-        status = preferenceScreen.findPreference("pref_push_app_status") ?: status
+        appHeadingPreference = findPreference("pref_push_app_heading") ?: appHeadingPreference
+        wakeForDelivery = findPreference("pref_push_app_wake_for_delivery") ?: wakeForDelivery
+        allowRegister = findPreference("pref_push_app_allow_register") ?: allowRegister
+        unregister = findPreference("pref_push_app_unregister") ?: unregister
+        unregisterCat = findPreference("prefcat_push_app_unregister") ?: unregisterCat
+        status = findPreference("pref_push_app_status") ?: status
         wakeForDelivery.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             database.setAppWakeForDelivery(packageName, newValue as Boolean)
             database.close()
@@ -76,7 +75,7 @@ class PushNotificationAppFragment : PreferenceFragmentCompat() {
     private fun showUnregisterConfirm(unregisterConfirmDesc: Int) {
         val pm = requireContext().packageManager
         val applicationInfo = pm.getApplicationInfoIfExists(packageName)
-        requireContext().buildAlertDialog()
+        android.app.AlertDialog.Builder(requireContext())
                 .setTitle(getString(R.string.gcm_unregister_confirm_title, applicationInfo?.loadLabel(pm)
                         ?: packageName))
                 .setMessage(unregisterConfirmDesc)

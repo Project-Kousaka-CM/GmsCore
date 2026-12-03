@@ -20,8 +20,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import androidx.core.content.res.TypedArrayUtils;
-import androidx.preference.CheckBoxPreference;
+import android.preference.CheckBoxPreference;
 
 public class RadioButtonPreference extends CheckBoxPreference {
 
@@ -30,14 +29,13 @@ public class RadioButtonPreference extends CheckBoxPreference {
     }
 
     public RadioButtonPreference(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-        super(context, attrs, defStyleAttr, defStyleRes);
+        super(context, attrs, defStyleAttr);
         setWidgetLayoutResource(R.layout.preference_widget_radiobutton);
     }
 
     @SuppressLint("RestrictedApi")
     public RadioButtonPreference(Context context, AttributeSet attrs) {
-        this(context, attrs, TypedArrayUtils.getAttr(context, androidx.preference.R.attr.checkBoxPreferenceStyle,
-                android.R.attr.checkBoxPreferenceStyle));
+        this(context, attrs, android.R.attr.checkBoxPreferenceStyle);
     }
 
     public RadioButtonPreference(Context context) {

@@ -13,8 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
 import android.widget.FrameLayout
-import androidx.preference.Preference
-import androidx.preference.PreferenceViewHolder
+import android.preference.Preference
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
@@ -27,7 +26,6 @@ import org.microg.gms.ui.resolveColor
 import kotlin.math.log2
 
 class LocationMapPreference : Preference {
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : super(context, attrs, defStyleAttr, defStyleRes)
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
     constructor(context: Context) : super(context)
@@ -46,15 +44,13 @@ class LocationMapPreference : Preference {
     private var circle1: Any? = null
     private var circle2: Any? = null
 
-    override fun onBindViewHolder(holder: PreferenceViewHolder) {
-        super.onBindViewHolder(holder)
-        holder.isDividerAllowedAbove = false
-        holder.isDividerAllowedBelow = false
+    override fun onBindView(holder: android.view.View) {
+        super.onBindView(holder)
         if (location != null) {
             if (isAvailable) {
                 val latLng = LatLng(location!!.latitude, location!!.longitude)
                 val camera = CameraPosition.fromLatLngZoom(latLng, (21 - log2(location!!.accuracy)).coerceIn(2f, 22f))
-                val container = holder.itemView as ViewGroup
+                val container = holder as ViewGroup
                 if (mapView == null) {
                     val options = GoogleMapOptions().liteMode(true).scrollGesturesEnabled(false).zoomGesturesEnabled(false).camera(camera)
                     mapView = MapView(context, options)
@@ -86,8 +82,8 @@ class LocationMapPreference : Preference {
         }
     }
 
-    override fun onDetached() {
-        super.onDetached()
+    override fun onPrepareForRemoval() {
+        super.onPrepareForRemoval()
         if (mapView != null) {
             (mapView as MapView).onDestroy()
             circle1 = null

@@ -5,24 +5,23 @@
   -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
     <PreferenceCategory android:layout="@layout/preference_category_no_label">
         <Preference
-            android:icon="@drawable/ic_open"
+            android:icon="@drawable/holo_ic_open"
             android:key="pref_exposure_app_open"
             android:title="@string/open_app" />
     </PreferenceCategory>
     <PreferenceCategory
         android:key="prefcat_exposure_app_report"
         android:title="@string/prefcat_exposure_app_report_title">
-        <Preference
-            android:enabled="false"
+        <Preference android:enabled="false"
             android:key="pref_exposure_app_report_none"
             android:order="0"
             android:title="@string/list_no_item_none"
-            app:isPreferenceVisible="false"
-            tools:isPreferenceVisible="true" />
+            tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
         <Preference
             android:enabled="false"
             android:key="pref_exposure_app_report_updated"

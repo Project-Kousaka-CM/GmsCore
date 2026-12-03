@@ -7,14 +7,13 @@ package org.microg.gms.ui
 import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.ListPreference
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.ListPreference
+import android.preference.Preference
+import android.preference.TwoStatePreference
 import com.google.android.gms.R
 import org.microg.gms.gcm.*
 
-class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
+class PushNotificationAdvancedFragment : NativePreferencePage() {
     private lateinit var confirmNewApps: TwoStatePreference
     private lateinit var networkMobile: ListPreference
     private lateinit var networkWifi: ListPreference
@@ -27,11 +26,11 @@ class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        confirmNewApps = preferenceScreen.findPreference(GcmPrefs.PREF_CONFIRM_NEW_APPS) ?: confirmNewApps
-        networkMobile = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_MOBILE) ?: networkMobile
-        networkWifi = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_WIFI) ?: networkWifi
-        networkRoaming = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_ROAMING) ?: networkRoaming
-        networkOther = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_OTHER) ?: networkOther
+        confirmNewApps = findPreference(GcmPrefs.PREF_CONFIRM_NEW_APPS) ?: confirmNewApps
+        networkMobile = findPreference(GcmPrefs.PREF_NETWORK_MOBILE) ?: networkMobile
+        networkWifi = findPreference(GcmPrefs.PREF_NETWORK_WIFI) ?: networkWifi
+        networkRoaming = findPreference(GcmPrefs.PREF_NETWORK_ROAMING) ?: networkRoaming
+        networkOther = findPreference(GcmPrefs.PREF_NETWORK_OTHER) ?: networkOther
 
         confirmNewApps.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext

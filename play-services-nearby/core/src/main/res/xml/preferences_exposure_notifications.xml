@@ -5,60 +5,59 @@
   -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <org.microg.gms.ui.SwitchBarPreference
+    <SwitchPreference
         android:title="@string/exposure_enable_switch"
         android:key="pref_exposure_enabled"
         android:persistent="false" />
 
-    <Preference
-        android:key="pref_exposure_enable_info"
+    <Preference android:key="pref_exposure_enable_info"
         android:selectable="false"
         android:summary="@string/pref_exposure_enable_info_summary"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
-    <Preference
-        android:icon="@drawable/ic_bluetooth_off"
+    <Preference android:icon="@drawable/holo_ic_bluetooth_off"
         android:key="pref_exposure_error_bluetooth_off"
         android:title="@string/pref_exposure_error_bluetooth_off_title"
         android:summary="@string/exposure_confirm_bluetooth_description"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
-    <Preference
-        android:icon="@drawable/ic_location_off"
+    <Preference android:icon="@drawable/holo_ic_location_off"
         android:key="pref_exposure_error_location_off"
         android:title="@string/pref_exposure_error_location_off_title"
         android:summary="@string/exposure_confirm_location_description"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
-    <Preference
-        android:icon="@drawable/ic_info_outline"
+    <Preference android:icon="@drawable/holo_ic_info_outline"
         android:key="pref_exposure_error_nearby_not_granted"
         android:title="@string/pref_exposure_error_nearby_not_granted_title"
         android:summary="@string/pref_exposure_error_nearby_not_granted_description"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
-    <Preference
-        android:icon="@drawable/ic_alert"
+    <Preference android:icon="@drawable/holo_ic_alert"
         android:key="pref_exposure_error_bluetooth_unsupported"
         android:selectable="false"
         android:summary="@string/pref_exposure_error_bluetooth_unsupported_summary"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
-    <Preference
-        android:icon="@drawable/ic_alert"
+    <Preference android:icon="@drawable/holo_ic_alert"
         android:key="pref_exposure_error_bluetooth_no_advertise"
         android:selectable="false"
         android:summary="@string/pref_exposure_error_bluetooth_no_advertise_summary"
-        app:isPreferenceVisible="false"
-        tools:isPreferenceVisible="true" />
+        tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
 
     <PreferenceCategory
         android:key="prefcat_exposure_apps"
@@ -83,7 +82,7 @@
 
     <PreferenceCategory android:layout="@layout/preference_category_no_label">
         <org.microg.gms.ui.TextPreference
-            android:icon="@drawable/ic_info_outline"
+            android:icon="@drawable/holo_ic_info_outline"
             android:selectable="false"
             android:summary="@string/pref_exposure_info_summary" />
     </PreferenceCategory>

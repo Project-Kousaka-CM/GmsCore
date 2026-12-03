@@ -9,10 +9,9 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.util.AttributeSet
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.preference.Preference
+import android.preference.Preference
 
 abstract class AppPreference : Preference {
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : super(context, attrs, defStyleAttr, defStyleRes)
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
     constructor(context: Context) : super(context)

@@ -7,13 +7,11 @@ package org.microg.gms.ui
 
 import android.os.Bundle
 import android.text.format.DateUtils
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
 import com.google.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,7 +19,7 @@ import org.microg.gms.safetynet.SafetyNetDatabase
 import org.microg.gms.vending.PlayIntegrityData
 import org.microg.gms.vending.VendingPreferences
 
-class SafetyNetAllAppsFragment : PreferenceFragmentCompat() {
+class SafetyNetAllAppsFragment : NativePreferencePage() {
     private lateinit var database: SafetyNetDatabase
     private lateinit var apps: PreferenceCategory
     private lateinit var appsNone: Preference
@@ -44,9 +42,9 @@ class SafetyNetAllAppsFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_safetynet_all_apps)
-        apps = preferenceScreen.findPreference("prefcat_safetynet_apps_all") ?: apps
-        appsNone = preferenceScreen.findPreference("pref_safetynet_apps_all_none") ?: appsNone
-        progress = preferenceScreen.findPreference("pref_safetynet_apps_all_progress") ?: progress
+        apps = findPreference("prefcat_safetynet_apps_all") ?: apps
+        appsNone = findPreference("pref_safetynet_apps_all_none") ?: appsNone
+        progress = findPreference("pref_safetynet_apps_all_progress") ?: progress
     }
 
     private fun updateContent() {

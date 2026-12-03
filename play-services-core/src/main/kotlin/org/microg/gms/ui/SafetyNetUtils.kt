@@ -20,11 +20,11 @@ fun formatSummaryForSafetyNetResult(context: Context, result: String?, status: S
         SafetyNetRequestType.ATTESTATION -> {
             if (status?.isSuccess != true) {
                 return context.getString(R.string.pref_test_summary_failed, status?.statusMessage) to
-                        ContextCompat.getDrawable(context, R.drawable.ic_circle_error)
+                        ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_error)
             }
             if (result == null) {
                 return context.getString(R.string.pref_test_summary_failed, context.getString(R.string.pref_safetynet_test_no_result)) to
-                        ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                        ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
             }
             val (basicIntegrity, ctsProfileMatch, advice) = try {
                 JSONObject(result).let {
@@ -39,7 +39,7 @@ fun formatSummaryForSafetyNetResult(context: Context, result: String?, status: S
                 return context.getString(
                     R.string.pref_test_summary_failed,
                     context.getString(R.string.pref_safetynet_test_invalid_json)
-                ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_error)
+                ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_error)
             }
             val adviceText = if (advice == "") "" else "\n" + advice.split(",").map {
                 when (it) {
@@ -50,30 +50,30 @@ fun formatSummaryForSafetyNetResult(context: Context, result: String?, status: S
             }.joinToString("\n")
             return when {
                 basicIntegrity && ctsProfileMatch -> {
-                    context.getString(R.string.pref_test_summary_passed) to ContextCompat.getDrawable(context, R.drawable.ic_circle_check)
+                    context.getString(R.string.pref_test_summary_passed) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_check)
                 }
                 basicIntegrity -> {
                     context.getString(
                         R.string.pref_test_summary_warn,
                         "CTS profile does not match$adviceText"
-                    ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                    ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
                 }
                 else -> {
                     context.getString(
                         R.string.pref_test_summary_failed,
                         "integrity check failed$adviceText"
-                    ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_error)
+                    ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_error)
                 }
             }
         }
         SafetyNetRequestType.RECAPTCHA -> {
             if (status?.isSuccess != true) {
                 return context.getString(R.string.pref_test_summary_failed, status?.statusMessage) to
-                        ContextCompat.getDrawable(context, R.drawable.ic_circle_error)
+                        ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_error)
             }
             if (result == null) {
                 return context.getString(R.string.pref_test_summary_failed, context.getString(R.string.pref_safetynet_test_no_result)) to
-                        ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                        ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
             }
             val (success, errorCodes) = try {
                 JSONObject(result).let {
@@ -86,26 +86,26 @@ fun formatSummaryForSafetyNetResult(context: Context, result: String?, status: S
             }
             return when {
                 success && errorCodes.isEmpty() -> {
-                    context.getString(R.string.pref_test_summary_passed) to ContextCompat.getDrawable(context, R.drawable.ic_circle_check)
+                    context.getString(R.string.pref_test_summary_passed) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_check)
                 }
                 success -> {
                     context.getString(
                         R.string.pref_test_summary_warn,
                         errorCodes.joinToString()
-                    ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                    ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
                 }
                 else -> {
                     context.getString(
                         R.string.pref_test_summary_failed,
                         errorCodes.joinToString()
-                    ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_error)
+                    ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_error)
                 }
             }
         }
         SafetyNetRequestType.RECAPTCHA_ENTERPRISE -> {
             if (result == null) {
                 return context.getString(R.string.pref_test_summary_failed, context.getString(R.string.pref_safetynet_test_no_result)) to
-                        ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                        ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
             }
             val (valid, score, invalidReason) = try {
                 JSONObject(result).let {
@@ -119,19 +119,19 @@ fun formatSummaryForSafetyNetResult(context: Context, result: String?, status: S
             }
             return when {
                 valid && (score == "unknown" || score.toDoubleOrNull()?.let { it > 0.5 } == true)  -> {
-                    context.getString(R.string.pref_test_summary_passed) to ContextCompat.getDrawable(context, R.drawable.ic_circle_check)
+                    context.getString(R.string.pref_test_summary_passed) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_check)
                 }
                 valid && score.toDoubleOrNull()?.let { it > 0.1 } == true -> {
                     context.getString(
                         R.string.pref_test_summary_warn,
                         "score = $score"
-                    ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_warn)
+                    ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_warn)
                 }
                 else -> {
                     context.getString(
                         R.string.pref_test_summary_failed,
                         invalidReason ?: "score = $score"
-                    ) to ContextCompat.getDrawable(context, R.drawable.ic_circle_error)
+                    ) to ContextCompat.getDrawable(context, R.drawable.holo_ic_circle_error)
                 }
             }
         }

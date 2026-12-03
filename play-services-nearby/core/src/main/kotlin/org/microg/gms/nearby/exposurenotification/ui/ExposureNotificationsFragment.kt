@@ -20,19 +20,19 @@ import androidx.core.location.LocationManagerCompat
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import org.microg.gms.ui.NativePreferencePage
 import org.microg.gms.nearby.core.R
 import org.microg.gms.nearby.exposurenotification.*
 import org.microg.gms.ui.AppIconPreference
-import org.microg.gms.ui.SwitchBarPreference
+import android.preference.SwitchPreference
 import org.microg.gms.ui.getApplicationInfoIfExists
 import org.microg.gms.ui.navigate
 
 
-class ExposureNotificationsFragment : PreferenceFragmentCompat() {
-    private lateinit var switchBarPreference: SwitchBarPreference
+class ExposureNotificationsFragment : NativePreferencePage() {
+    private lateinit var switchBarPreference: SwitchPreference
     private lateinit var exposureEnableInfo: Preference
     private lateinit var exposureBluetoothOff: Preference
     private lateinit var exposureLocationOff: Preference
@@ -55,17 +55,17 @@ class ExposureNotificationsFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        switchBarPreference = preferenceScreen.findPreference("pref_exposure_enabled") ?: switchBarPreference
-        exposureEnableInfo = preferenceScreen.findPreference("pref_exposure_enable_info") ?: exposureEnableInfo
-        exposureBluetoothOff = preferenceScreen.findPreference("pref_exposure_error_bluetooth_off") ?: exposureBluetoothOff
-        exposureLocationOff = preferenceScreen.findPreference("pref_exposure_error_location_off") ?: exposureLocationOff
-        exposureNearbyNotGranted = preferenceScreen.findPreference("pref_exposure_error_nearby_not_granted") ?: exposureNearbyNotGranted
-        exposureBluetoothUnsupported = preferenceScreen.findPreference("pref_exposure_error_bluetooth_unsupported") ?: exposureBluetoothUnsupported
-        exposureBluetoothNoAdvertisement = preferenceScreen.findPreference("pref_exposure_error_bluetooth_no_advertise") ?: exposureBluetoothNoAdvertisement
-        exposureApps = preferenceScreen.findPreference("prefcat_exposure_apps") ?: exposureApps
-        exposureAppsNone = preferenceScreen.findPreference("pref_exposure_apps_none") ?: exposureAppsNone
-        collectedRpis = preferenceScreen.findPreference("pref_exposure_collected_rpis") ?: collectedRpis
-        advertisingId = preferenceScreen.findPreference("pref_exposure_advertising_id") ?: advertisingId
+        switchBarPreference = findPreference("pref_exposure_enabled") ?: switchBarPreference
+        exposureEnableInfo = findPreference("pref_exposure_enable_info") ?: exposureEnableInfo
+        exposureBluetoothOff = findPreference("pref_exposure_error_bluetooth_off") ?: exposureBluetoothOff
+        exposureLocationOff = findPreference("pref_exposure_error_location_off") ?: exposureLocationOff
+        exposureNearbyNotGranted = findPreference("pref_exposure_error_nearby_not_granted") ?: exposureNearbyNotGranted
+        exposureBluetoothUnsupported = findPreference("pref_exposure_error_bluetooth_unsupported") ?: exposureBluetoothUnsupported
+        exposureBluetoothNoAdvertisement = findPreference("pref_exposure_error_bluetooth_no_advertise") ?: exposureBluetoothNoAdvertisement
+        exposureApps = findPreference("prefcat_exposure_apps") ?: exposureApps
+        exposureAppsNone = findPreference("pref_exposure_apps_none") ?: exposureAppsNone
+        collectedRpis = findPreference("pref_exposure_collected_rpis") ?: collectedRpis
+        advertisingId = findPreference("pref_exposure_advertising_id") ?: advertisingId
 
         switchBarPreference.setOnPreferenceChangeListener { _, newValue ->
             val newStatus = newValue as Boolean

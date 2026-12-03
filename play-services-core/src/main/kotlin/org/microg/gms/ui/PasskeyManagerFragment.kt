@@ -10,12 +10,10 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.Base64
 import android.util.Log
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
 import com.google.android.gms.R
 import com.google.android.gms.fido.fido2.api.common.PublicKeyCredentialUserEntity
 import kotlinx.coroutines.Dispatchers
@@ -26,15 +24,15 @@ import org.microg.gms.fido.core.transport.Transport
 import org.microg.gms.fido.core.transport.screenlock.ScreenLockCredentialStore
 import org.microg.gms.profile.Build
 
-class PasskeyManagerFragment : PreferenceFragmentCompat() {
+class PasskeyManagerFragment : NativePreferencePage() {
 
     private lateinit var category: PreferenceCategory
     private lateinit var emptyPlaceholder: Preference
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_passkey_manager)
-        category = preferenceScreen.findPreference(PREFCAT_PASSKEYS) ?: return
-        emptyPlaceholder = preferenceScreen.findPreference(PREF_PASSKEYS_NONE) ?: return
+        category = findPreference(PREFCAT_PASSKEYS) ?: return
+        emptyPlaceholder = findPreference(PREF_PASSKEYS_NONE) ?: return
     }
 
     override fun onResume() {
@@ -55,7 +53,7 @@ class PasskeyManagerFragment : PreferenceFragmentCompat() {
                 category.addPreference(emptyPlaceholder)
             } else {
                 list.forEachIndexed { index, item ->
-                    category.addPreference(buildPasskeyPreference(ctx, item, index))
+                    category.addPreference(buildPasskeyPreference(requireContext(), item, index))
                 }
             }
         }
@@ -65,7 +63,6 @@ class PasskeyManagerFragment : PreferenceFragmentCompat() {
         Preference(ctx).apply {
             key = "pref_passkey_${item.rpId}_${item.credentialId}"
             this.order = order
-            isIconSpaceReserved = false
             widgetLayoutResource = R.layout.widget_passkey_delete
             title = item.rpId
             summary = buildSummary(ctx, item)

@@ -14,10 +14,10 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.Log
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import org.microg.gms.ui.NativePreferencePage
+import android.preference.TwoStatePreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.microg.gms.location.core.R
@@ -27,7 +27,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
-class LocationAppFragment : PreferenceFragmentCompat() {
+class LocationAppFragment : NativePreferencePage() {
     private lateinit var appHeadingPreference: AppHeadingPreference
     private lateinit var lastLocationCategory: PreferenceCategory
     private lateinit var lastLocation: Preference
@@ -49,11 +49,11 @@ class LocationAppFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        appHeadingPreference = preferenceScreen.findPreference("pref_location_app_heading") ?: appHeadingPreference
-        lastLocationCategory = preferenceScreen.findPreference("prefcat_location_app_last_location") ?: lastLocationCategory
-        lastLocation = preferenceScreen.findPreference("pref_location_app_last_location") ?: lastLocation
-        lastLocationMap = preferenceScreen.findPreference("pref_location_app_last_location_map") ?: lastLocationMap
-        forceCoarse = preferenceScreen.findPreference("pref_location_app_force_coarse") ?: forceCoarse
+        appHeadingPreference = findPreference("pref_location_app_heading") ?: appHeadingPreference
+        lastLocationCategory = findPreference("prefcat_location_app_last_location") ?: lastLocationCategory
+        lastLocation = findPreference("pref_location_app_last_location") ?: lastLocation
+        lastLocationMap = findPreference("pref_location_app_last_location_map") ?: lastLocationMap
+        forceCoarse = findPreference("pref_location_app_force_coarse") ?: forceCoarse
         forceCoarse.setOnPreferenceChangeListener { _, newValue ->
             packageName?.let { database.setForceCoarse(it, newValue as Boolean); true } == true
         }

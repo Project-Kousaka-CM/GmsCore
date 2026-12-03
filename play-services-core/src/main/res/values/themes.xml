@@ -7,7 +7,6 @@
 
     <!-- Base application theme -->
     <style name="Theme.Base" parent="Theme.Material3.DynamicColors.DayNight">
-        <item name="preferenceTheme">@style/Theme.Base.PreferenceThemeOverlay</item>
     </style>
 
     <style name="Theme.Base.DayNight" parent="Theme.Base.Light" />
@@ -31,14 +30,7 @@
     <style name="Theme.Base.DayNight.Dialog.Alert" parent="Theme.Material3.DayNight.Dialog.Alert" />
 
     <!-- Preference theme -->
-    <style name="Theme.Base.PreferenceThemeOverlay" parent="@style/PreferenceThemeOverlay">
-        <item name="switchPreferenceCompatStyle">@style/Theme.Base.Preference.SwitchPreferenceCompat</item>
-    </style>
 
-    <style name="Theme.Base.Preference.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material">
-        <item name="widgetLayout">@layout/preference_material_switch</item>
-        <item name="singleLineTitle">false</item>
-    </style>
 
     <!-- Application theme (< API23) -->
     <style name="Theme.App" parent="Theme.Base.DayNight.NoActionBar">

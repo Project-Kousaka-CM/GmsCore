@@ -7,9 +7,6 @@ import android.view.MenuItem;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
-import androidx.preference.ListPreference;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -23,8 +20,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import static org.microg.gms.ui.settings.SettingsProviderKt.getAllSettingsProviders;
 
-public class MainSettingsActivity extends FragmentActivity
-        implements PreferenceFragmentCompat.OnPreferenceDisplayDialogCallback {
+public class MainSettingsActivity extends FragmentActivity {
 
     private static final String FIRST_RUN_MASTER = "org.microg.gms_firstRun";
     private static final String FIRST_RUN_PREF = "as_run";
@@ -50,10 +46,6 @@ public class MainSettingsActivity extends FragmentActivity
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        // Keep support-library attributes for the existing settings fragments.
-        // Platform widgets and window decor use the running ROM's Holo resources.
-        getTheme().applyStyle(android.R.style.Theme_Holo, true);
-        getTheme().applyStyle(R.style.HoloSettingsOverlay, true);
         super.onCreate(savedInstanceState);
 
         Intent intent = getIntent();
@@ -76,18 +68,6 @@ public class MainSettingsActivity extends FragmentActivity
             getActionBar().setDisplayHomeAsUpEnabled(this instanceof DashboardDetailActivity || controller.getPreviousBackStackEntry() != null);
         });
         if (!(this instanceof DashboardDetailActivity)) showDialogIfNeeded(this);
-    }
-
-    @Override
-    public boolean onPreferenceDisplayDialog(PreferenceFragmentCompat caller, Preference preference) {
-        if (preference.getClass() != ListPreference.class) return false;
-        HoloListDialog dialog = new HoloListDialog();
-        Bundle args = new Bundle();
-        args.putString("key", preference.getKey());
-        dialog.setArguments(args);
-        dialog.setTargetFragment(caller, 0);
-        dialog.show(caller.getParentFragmentManager(), "holo_list");
-        return true;
     }
 
     @Override

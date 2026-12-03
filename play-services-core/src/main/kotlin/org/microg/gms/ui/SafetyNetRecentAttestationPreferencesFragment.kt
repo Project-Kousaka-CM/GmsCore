@@ -7,8 +7,7 @@ import android.content.Context
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.widget.Toast
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
 import com.google.android.gms.R
 import org.json.JSONException
 import org.json.JSONObject
@@ -17,7 +16,7 @@ import org.microg.gms.safetynet.SafetyNetSummary
 import org.microg.gms.utils.toHexString
 
 
-class SafetyNetRecentAttestationPreferencesFragment : PreferenceFragmentCompat() {
+class SafetyNetRecentAttestationPreferencesFragment : NativePreferencePage() {
 
     lateinit var snetSummary: SafetyNetSummary
 
@@ -28,13 +27,13 @@ class SafetyNetRecentAttestationPreferencesFragment : PreferenceFragmentCompat()
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        val requestType: Preference = preferenceScreen.findPreference("pref_request_type")!!
-        val time : Preference = preferenceScreen.findPreference("pref_time")!!
-        val nonce : Preference = preferenceScreen.findPreference("pref_nonce")!!
-        val status : Preference = preferenceScreen.findPreference("pref_status")!!
-        val evalType : Preference = preferenceScreen.findPreference("pref_eval_type")!!
-        val advice : Preference = preferenceScreen.findPreference("pref_advice")!!
-        val copyResult : Preference = preferenceScreen.findPreference("pref_copy_result")!!
+        val requestType: Preference = findPreference("pref_request_type")!!
+        val time : Preference = findPreference("pref_time")!!
+        val nonce : Preference = findPreference("pref_nonce")!!
+        val status : Preference = findPreference("pref_status")!!
+        val evalType : Preference = findPreference("pref_eval_type")!!
+        val advice : Preference = findPreference("pref_advice")!!
+        val copyResult : Preference = findPreference("pref_copy_result")!!
 
         requestType.summary = "ATTESTATION"
 

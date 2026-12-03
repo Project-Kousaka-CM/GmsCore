@@ -5,18 +5,17 @@
 
 package org.microg.gms.ui
 
+import android.preference.SwitchPreference
 import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.Preference
 import com.google.android.gms.R
 import org.microg.gms.vending.VendingPreferences
 import org.microg.gms.workprofile.WorkProfilePreferences
 
-class WorkProfileFragment : PreferenceFragmentCompat() {
-    private lateinit var workProfileEnabled: SwitchBarPreference
+class WorkProfileFragment : NativePreferencePage() {
+    private lateinit var workProfileEnabled: SwitchPreference
 
     private lateinit var workProfilePreferences: WorkProfilePreferences
 
@@ -29,7 +28,7 @@ class WorkProfileFragment : PreferenceFragmentCompat() {
 
         workProfilePreferences = WorkProfilePreferences(requireContext().applicationContext)
 
-        workProfileEnabled = preferenceScreen.findPreference(PREF_CREATE_ACCOUNT) ?: workProfileEnabled
+        workProfileEnabled = findPreference(PREF_CREATE_ACCOUNT) ?: workProfileEnabled
         workProfileEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             lifecycleScope.launchWhenResumed {
                 if (newValue is Boolean) {

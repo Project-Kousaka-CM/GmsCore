@@ -11,4 +11,5 @@
     <string name="pref_droidguard_mode_network_summary">Connect to DroidGuard runtime via network</string>
     <string name="pref_droidguard_block_hw_attestation_title">Block hardware attestation</string>
     <string name="pref_droidguard_block_hw_attestation_summary">When using embedded DroidGuard, disable access to hardware attestation. Might help passing integrity checks on some devices.</string>
+    <string name="droidguard_server_url">Server URL</string>
 </resources>

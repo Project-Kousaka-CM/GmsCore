@@ -4,24 +4,22 @@
   -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <org.microg.gms.ui.SwitchBarPreference
+    <SwitchPreference
         android:title="@string/safetynet_enable_switch"
         android:key="pref_safetynet_enabled"
         android:persistent="false" />
 
     <PreferenceCategory
         android:key="prefcat_safetynet_apps"
-        android:title="@string/prefcat_safetynet_apps_title"
-        app:iconSpaceReserved="false">
+        android:title="@string/prefcat_safetynet_apps_title">
         <Preference
             android:enabled="false"
             android:key="pref_safetynet_apps_none"
             android:title="@string/list_no_item_none" />
         <Preference
-            android:icon="@drawable/ic_expand_apps"
+            android:icon="@drawable/holo_ic_expand_apps"
             android:key="pref_safetynet_apps_all"
             android:order="5"
             android:title="@string/list_item_see_all" />
@@ -42,12 +40,13 @@
     </PreferenceCategory>
     <PreferenceCategory android:layout="@layout/preference_category_no_label">
         <Preference
-            app:isPreferenceVisible="false"
             tools:isPreferenceVisible="true"
-            android:icon="@drawable/ic_circle_warn"
+            android:icon="@drawable/holo_ic_circle_warn"
             android:key="pref_droidguard_unsupported"
             android:selectable="false"
-            android:summary="@string/pref_droidguard_unsupported_summary" />
+            android:summary="@string/pref_droidguard_unsupported_summary">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
         <org.microg.gms.ui.FooterPreference
             android:key="pref_safetynet_summary"
             android:selectable="false"

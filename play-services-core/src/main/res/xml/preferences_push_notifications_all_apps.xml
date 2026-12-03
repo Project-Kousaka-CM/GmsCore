@@ -4,38 +4,31 @@
   -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:title="@string/prefcat_push_apps_title">
     <Preference
         android:key="pref_push_apps_all_progress"
-        android:layout="@layout/preference_progress_bar"
-        app:allowDividerBelow="false"
-        app:iconSpaceReserved="false" />
-    <PreferenceCategory
-        android:key="prefcat_push_apps_registered"
+        android:layout="@layout/preference_progress_bar" />
+    <PreferenceCategory android:key="prefcat_push_apps_registered"
         android:title="@string/prefcat_push_apps_registered_title"
-        app:isPreferenceVisible="false"
-        app:iconSpaceReserved="false"
         tools:isPreferenceVisible="true">
-        <Preference
-            android:enabled="false"
+            <extra android:name="initiallyHidden" android:value="true" />
+        <Preference android:enabled="false"
             android:key="pref_push_apps_registered_none"
             android:title="@string/list_no_item_none"
-            app:isPreferenceVisible="false"
-            tools:isPreferenceVisible="true" />
+            tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
     </PreferenceCategory>
-    <PreferenceCategory
-        android:key="prefcat_push_apps_unregistered"
+    <PreferenceCategory android:key="prefcat_push_apps_unregistered"
         android:title="@string/prefcat_push_apps_unregistered_title"
-        app:isPreferenceVisible="false"
-        app:iconSpaceReserved="false"
         tools:isPreferenceVisible="true">
-        <Preference
-            android:enabled="false"
+            <extra android:name="initiallyHidden" android:value="true" />
+        <Preference android:enabled="false"
             android:key="pref_push_apps_unregistered_none"
             android:title="@string/list_no_item_none"
-            app:isPreferenceVisible="false"
-            tools:isPreferenceVisible="true" />
+            tools:isPreferenceVisible="true">
+            <extra android:name="initiallyHidden" android:value="true" />
+        </Preference>
     </PreferenceCategory>
 </PreferenceScreen>

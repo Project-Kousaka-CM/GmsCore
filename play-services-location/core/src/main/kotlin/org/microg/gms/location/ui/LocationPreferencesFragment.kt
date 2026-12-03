@@ -26,10 +26,10 @@ import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import org.microg.gms.ui.NativePreferencePage
+import android.preference.TwoStatePreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.microg.gms.location.*
@@ -39,17 +39,16 @@ import org.microg.gms.location.network.OnlineSource
 import org.microg.gms.location.network.effectiveEndpoint
 import org.microg.gms.location.network.onlineSource
 import org.microg.gms.ui.AppIconPreference
-import org.microg.gms.ui.buildAlertDialog
 import org.microg.gms.ui.getApplicationInfoIfExists
 import org.microg.gms.ui.navigate
 
 private const val REQUEST_CODE_IMPORT_FILE = 5715515
 
-class LocationPreferencesFragment : PreferenceFragmentCompat() {
+class LocationPreferencesFragment : NativePreferencePage() {
     private lateinit var locationApps: PreferenceCategory
     private lateinit var locationAppsAll: Preference
     private lateinit var locationAppsNone: Preference
-    private lateinit var networkProviderCategory: PreferenceCategory
+    private lateinit var networkProviderCategories: List<PreferenceCategory>
     private lateinit var wifiIchnaea: TwoStatePreference
     private lateinit var wifiMoving: TwoStatePreference
     private lateinit var wifiLearning: TwoStatePreference
@@ -164,7 +163,7 @@ class LocationPreferencesFragment : PreferenceFragmentCompat() {
             addView(listView)
             addView(progress)
         }
-        currentDialog = requireContext().buildAlertDialog()
+        currentDialog = android.app.AlertDialog.Builder(requireContext())
             .setTitle(R.string.pref_location_import_export_title)
             .setView(view)
             .show()
@@ -243,7 +242,7 @@ class LocationPreferencesFragment : PreferenceFragmentCompat() {
         }
         view.addView(customView)
 
-        requireContext().buildAlertDialog()
+        android.app.AlertDialog.Builder(requireContext())
             .setTitle(R.string.pref_location_source_title)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 if (selectedSourceId == OnlineSource.ID_CUSTOM) {
@@ -265,19 +264,19 @@ class LocationPreferencesFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_location)
 
-        locationApps = preferenceScreen.findPreference("prefcat_location_apps") ?: locationApps
-        locationAppsAll = preferenceScreen.findPreference("pref_location_apps_all") ?: locationAppsAll
-        locationAppsNone = preferenceScreen.findPreference("pref_location_apps_none") ?: locationAppsNone
-        networkProviderCategory = preferenceScreen.findPreference("prefcat_location_network_provider") ?: networkProviderCategory
-        wifiIchnaea = preferenceScreen.findPreference("pref_location_wifi_mls_enabled") ?: wifiIchnaea
-        wifiMoving = preferenceScreen.findPreference("pref_location_wifi_moving_enabled") ?: wifiMoving
-        wifiLearning = preferenceScreen.findPreference("pref_location_wifi_learning_enabled") ?: wifiLearning
-        cellIchnaea = preferenceScreen.findPreference("pref_location_cell_mls_enabled") ?: cellIchnaea
-        cellLearning = preferenceScreen.findPreference("pref_location_cell_learning_enabled") ?: cellLearning
-        nominatim = preferenceScreen.findPreference("pref_geocoder_nominatim_enabled") ?: nominatim
-        timelineEnabled = preferenceScreen.findPreference("pref_location_timeline") ?: timelineEnabled
-        timelineUpload = preferenceScreen.findPreference("pref_location_timeline_upload") ?: timelineUpload
-        timelineAccounts = preferenceScreen.findPreference("pref_location_timeline_accounts") ?: timelineAccounts
+        locationApps = findPreference("prefcat_location_apps") ?: locationApps
+        locationAppsAll = findPreference("pref_location_apps_all") ?: locationAppsAll
+        locationAppsNone = findPreference("pref_location_apps_none") ?: locationAppsNone
+        networkProviderCategories = listOf("prefcat_location_wifi", "prefcat_location_cells", "prefcat_geocoder").map { findPreference<PreferenceCategory>(it) }
+        wifiIchnaea = findPreference("pref_location_wifi_mls_enabled") ?: wifiIchnaea
+        wifiMoving = findPreference("pref_location_wifi_moving_enabled") ?: wifiMoving
+        wifiLearning = findPreference("pref_location_wifi_learning_enabled") ?: wifiLearning
+        cellIchnaea = findPreference("pref_location_cell_mls_enabled") ?: cellIchnaea
+        cellLearning = findPreference("pref_location_cell_learning_enabled") ?: cellLearning
+        nominatim = findPreference("pref_geocoder_nominatim_enabled") ?: nominatim
+        timelineEnabled = findPreference("pref_location_timeline") ?: timelineEnabled
+        timelineUpload = findPreference("pref_location_timeline_upload") ?: timelineUpload
+        timelineAccounts = findPreference("pref_location_timeline_accounts") ?: timelineAccounts
 
         locationAppsAll.setOnPreferenceClickListener {
             findNavController().navigate(requireContext(), R.id.openAllLocationApps)
@@ -337,7 +336,8 @@ class LocationPreferencesFragment : PreferenceFragmentCompat() {
             true
         }
 
-        networkProviderCategory.isVisible = requireContext().hasNetworkLocationServiceBuiltIn()
+        val hasNetworkProvider = requireContext().hasNetworkLocationServiceBuiltIn()
+        networkProviderCategories.forEach { it.isVisible = hasNetworkProvider }
         wifiLearning.isVisible =
             SDK_INT >= 17 && requireContext().getSystemService<LocationManager>()?.allProviders.orEmpty().contains(LocationManager.GPS_PROVIDER)
         cellLearning.isVisible =

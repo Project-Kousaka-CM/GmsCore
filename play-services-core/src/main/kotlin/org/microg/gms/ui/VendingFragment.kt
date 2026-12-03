@@ -12,13 +12,12 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.Preference
+import android.preference.TwoStatePreference
 import com.google.android.gms.R
 import org.microg.gms.vending.VendingPreferences
 
-class VendingFragment : PreferenceFragmentCompat() {
+class VendingFragment : NativePreferencePage() {
     private lateinit var licensingEnabled: TwoStatePreference
     private lateinit var licensingPurchaseFreeAppsEnabled: TwoStatePreference
     private lateinit var licensingSplitInstallEnabled: TwoStatePreference
@@ -32,7 +31,7 @@ class VendingFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        licensingEnabled = preferenceScreen.findPreference(PREF_LICENSING_ENABLED) ?: licensingEnabled
+        licensingEnabled = findPreference(PREF_LICENSING_ENABLED) ?: licensingEnabled
         licensingEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
             lifecycleScope.launchWhenResumed {
@@ -44,7 +43,7 @@ class VendingFragment : PreferenceFragmentCompat() {
             true
         }
 
-        licensingPurchaseFreeAppsEnabled = preferenceScreen.findPreference(PREF_LICENSING_PURCHASE_FREE_APPS_ENABLED) ?: licensingPurchaseFreeAppsEnabled
+        licensingPurchaseFreeAppsEnabled = findPreference(PREF_LICENSING_PURCHASE_FREE_APPS_ENABLED) ?: licensingPurchaseFreeAppsEnabled
         licensingPurchaseFreeAppsEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
             lifecycleScope.launchWhenResumed {
@@ -56,7 +55,7 @@ class VendingFragment : PreferenceFragmentCompat() {
             true
         }
 
-        licensingSplitInstallEnabled = preferenceScreen.findPreference(PREF_SPLIT_INSTALL_ENABLED) ?: licensingSplitInstallEnabled
+        licensingSplitInstallEnabled = findPreference(PREF_SPLIT_INSTALL_ENABLED) ?: licensingSplitInstallEnabled
         licensingSplitInstallEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
             lifecycleScope.launchWhenResumed {
@@ -68,7 +67,7 @@ class VendingFragment : PreferenceFragmentCompat() {
             true
         }
 
-        iapEnable = preferenceScreen.findPreference(PREF_IAP_ENABLED) ?: iapEnable
+        iapEnable = findPreference(PREF_IAP_ENABLED) ?: iapEnable
         iapEnable.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
             lifecycleScope.launchWhenResumed {
@@ -80,7 +79,7 @@ class VendingFragment : PreferenceFragmentCompat() {
             true
         }
 
-        assetDeliveryEnabled = preferenceScreen.findPreference(PREF_ASSET_DELIVERY_ENABLED) ?: assetDeliveryEnabled
+        assetDeliveryEnabled = findPreference(PREF_ASSET_DELIVERY_ENABLED) ?: assetDeliveryEnabled
         assetDeliveryEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
             lifecycleScope.launchWhenResumed {
@@ -92,7 +91,7 @@ class VendingFragment : PreferenceFragmentCompat() {
             true
         }
 
-        deviceSyncEnabled = preferenceScreen.findPreference(PREF_DEVICE_SYNC_ENABLED) ?: deviceSyncEnabled
+        deviceSyncEnabled = findPreference(PREF_DEVICE_SYNC_ENABLED) ?: deviceSyncEnabled
         deviceSyncEnabled.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
             lifecycleScope.launchWhenResumed {

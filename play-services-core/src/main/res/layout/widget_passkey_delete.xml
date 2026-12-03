@@ -2,6 +2,6 @@
 <ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="24dp"
     android:layout_height="24dp"
-    android:src="@drawable/ic_delete"
+    android:src="@drawable/holo_ic_delete"
     android:contentDescription="@null"
     android:importantForAccessibility="no" />

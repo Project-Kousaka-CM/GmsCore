@@ -20,13 +20,13 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.TextView;
 
-import androidx.preference.Preference;
-import androidx.preference.PreferenceViewHolder;
+import android.preference.Preference;
+import android.view.View;
 
 public class LongTextPreference extends Preference {
 
     public LongTextPreference(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-        super(context, attrs, defStyleAttr, defStyleRes);
+        super(context, attrs, defStyleAttr);
     }
 
     public LongTextPreference(Context context, AttributeSet attrs, int defStyleAttr) {
@@ -42,8 +42,8 @@ public class LongTextPreference extends Preference {
     }
 
     @Override
-    public void onBindViewHolder(PreferenceViewHolder holder) {
-        super.onBindViewHolder(holder);
+    public void onBindView(View holder) {
+        super.onBindView(holder);
         TextView view = (TextView) holder.findViewById(android.R.id.summary);
         if (view != null) {
             view.setMaxLines(Integer.MAX_VALUE);

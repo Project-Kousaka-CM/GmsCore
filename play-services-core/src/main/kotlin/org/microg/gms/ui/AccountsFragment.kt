@@ -17,10 +17,9 @@ import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
+import android.preference.Preference
+import android.preference.PreferenceCategory
+import android.preference.TwoStatePreference
 import com.google.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,7 +44,7 @@ val TWO_STATE_SETTINGS = listOf(
     Auth.FIND_DEVICES,
 )
 
-class AccountsFragment : PreferenceFragmentCompat() {
+class AccountsFragment : NativePreferencePage() {
 
     // TODO: This should use some better means of accessing the database
     private fun getDisplayName(account: Account): String? {

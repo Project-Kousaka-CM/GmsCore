@@ -7,19 +7,17 @@ package org.microg.gms.ui
 
 import android.os.Bundle
 import android.text.format.DateUtils
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.os.bundleOf
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.preference.Preference
+import android.preference.PreferenceCategory
 import com.google.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.microg.gms.gcm.GcmDatabase
 
-class PushNotificationAllAppsFragment : PreferenceFragmentCompat() {
+class PushNotificationAllAppsFragment : NativePreferencePage() {
     private lateinit var database: GcmDatabase
     private lateinit var registered: PreferenceCategory
     private lateinit var unregistered: PreferenceCategory
@@ -44,11 +42,11 @@ class PushNotificationAllAppsFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_push_notifications_all_apps)
-        registered = preferenceScreen.findPreference("prefcat_push_apps_registered") ?: registered
-        unregistered = preferenceScreen.findPreference("prefcat_push_apps_unregistered") ?: unregistered
-        registeredNone = preferenceScreen.findPreference("pref_push_apps_registered_none") ?: registeredNone
-        unregisteredNone = preferenceScreen.findPreference("pref_push_apps_unregistered_none") ?: unregisteredNone
-        progress = preferenceScreen.findPreference("pref_push_apps_all_progress") ?: progress
+        registered = findPreference("prefcat_push_apps_registered") ?: registered
+        unregistered = findPreference("prefcat_push_apps_unregistered") ?: unregistered
+        registeredNone = findPreference("pref_push_apps_registered_none") ?: registeredNone
+        unregisteredNone = findPreference("pref_push_apps_unregistered_none") ?: unregisteredNone
+        progress = findPreference("pref_push_apps_all_progress") ?: progress
     }
 
     private fun updateContent() {
