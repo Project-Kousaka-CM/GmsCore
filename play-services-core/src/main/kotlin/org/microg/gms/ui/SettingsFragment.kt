@@ -6,127 +6,114 @@
 package org.microg.gms.ui
 
 import android.graphics.PorterDuff
+import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.ImageView
+import android.widget.ListView
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import com.google.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceGroup
-import com.google.android.gms.R
 import org.microg.gms.checkin.CheckinPreferences
 import org.microg.gms.gcm.GcmDatabase
 import org.microg.gms.gcm.GcmPrefs
 import org.microg.gms.safetynet.SafetyNetPreferences
-import org.microg.gms.ui.settings.SettingsProvider
+import org.microg.gms.ui.settings.SettingsProvider.Companion.Entry
+import org.microg.gms.ui.settings.SettingsProvider.Companion.Group
 import org.microg.gms.ui.settings.getAllSettingsProviders
-import org.microg.tools.ui.ResourceSettingsFragment
 
-class SettingsFragment : ResourceSettingsFragment() {
-    private var statusRefresh: Job? = null
-    private val createdPreferences = mutableListOf<Preference>()
+class SettingsFragment : Fragment() {
+    private data class Row(val title: String, val destination: Int = 0, val icon: Drawable? = null, val summary: String? = null)
 
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        super.onCreatePreferences(savedInstanceState, rootKey)
+    private var refresh: Job? = null
+    private var entries = emptyList<Entry>()
+    private var summaries = emptyMap<Int, String>()
+    private var rows = emptyList<Row>()
 
-        findPreference<Preference>("pref_self_check")!!.setOnPreferenceClickListener {
-            findNavController().navigate(R.id.openSelfcheck)
-            true
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
+        val context = inflater.context
+        // These are the running ICS framework layouts used by PreferenceActivity and CM9 Settings.
+        val root = inflater.inflate(resources.getIdentifier("preference_list_content_single", "layout", "android"), container, false)
+        val list = root.findViewById<ListView>(android.R.id.list)
+        entries = getAllSettingsProviders(context).flatMap { it.getEntriesStatic(context) }
+        rows = dashboardRows()
+        list.adapter = HeaderAdapter(inflater)
+        list.setOnItemClickListener { _, _, position, _ ->
+            findNavController().navigate(context, rows[position].destination)
         }
-        findPreference<Preference>(PREF_ACCOUNTS)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.accountManagerFragment)
-            true
-        }
-        findPreference<Preference>(PREF_CHECKIN)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openCheckinSettings)
-            true
-        }
-        findPreference<Preference>(PREF_GCM)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openGcmSettings)
-            true
-        }
-        findPreference<Preference>(PREF_SNET)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openSafetyNetSettings)
-            true
-        }
-        findPreference<Preference>(PREF_LOCATION)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openLocationSettings)
-            true
-        }
-        findPreference<Preference>(PREF_VENDING)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openVendingSettings)
-            true
-        }
-        findPreference<Preference>(PREF_WORK_PROFILE)!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openWorkProfileSettings)
-            true
-        }
+        return root
+    }
 
-        findPreference<Preference>(PREF_ABOUT)!!.apply {
-            onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                findNavController().navigate(requireContext(), R.id.openAbout)
-                true
+    private fun dashboardRows(): List<Row> = buildList {
+        fun row(title: Int, destination: Int, icon: Int, summary: String? = summaries[destination]) {
+            add(Row(getString(title), destination, AppCompatResources.getDrawable(requireContext(), icon), summary))
+        }
+        fun providerRows(group: Group) {
+            entries.filter { it.group == group }.forEach { add(Row(it.title, it.navigationId, it.icon, it.summary)) }
+        }
+        row(R.string.self_check_title, R.id.openSelfcheck, R.drawable.ic_check_list, getString(R.string.self_check_desc))
+        providerRows(Group.HEADER)
+        add(Row(getString(R.string.prefcat_google_services)))
+        row(R.string.pref_accounts_title, R.id.accountManagerFragment, R.drawable.ic_manage_accounts, getString(R.string.pref_accounts_summary))
+        row(R.string.service_name_checkin, R.id.openCheckinSettings, R.drawable.ic_device_login)
+        row(R.string.service_name_mcs, R.id.openGcmSettings, R.drawable.ic_cloud_bell)
+        row(R.string.service_name_device_attestation, R.id.openSafetyNetSettings, R.drawable.ic_certificate)
+        row(R.string.service_name_vending, R.id.openVendingSettings, R.drawable.ic_shop)
+        row(R.string.service_name_work_profile, R.id.openWorkProfileSettings, R.drawable.ic_work)
+        providerRows(Group.GOOGLE)
+        row(R.string.service_name_location, R.id.openLocationSettings, R.drawable.ic_map_marker)
+        providerRows(Group.OTHER)
+        row(R.string.pref_about_title, R.id.openAbout, R.drawable.ic_info_outline,
+            getString(org.microg.tools.ui.R.string.about_version_str, AboutFragment.getSelfVersion(requireContext())))
+        providerRows(Group.FOOTER)
+    }
+
+    private inner class HeaderAdapter(private val inflater: LayoutInflater) : BaseAdapter() {
+        private val layout = resources.getIdentifier("preference_header_item", "layout", "android")
+        override fun getCount() = rows.size
+        override fun getItem(position: Int) = rows[position]
+        override fun getItemId(position: Int) = position.toLong()
+        override fun getViewTypeCount() = 2
+        override fun getItemViewType(position: Int) = if (isEnabled(position)) 1 else 0
+        override fun areAllItemsEnabled() = false
+        override fun isEnabled(position: Int) = rows[position].destination != 0
+
+        override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
+            val row = getItem(position)
+            if (!isEnabled(position)) {
+                val label = recycled as? TextView ?: TextView(inflater.context, null, android.R.attr.listSeparatorTextViewStyle)
+                label.text = row.title
+                return label
             }
-            summary = getString(org.microg.tools.ui.R.string.about_version_str, AboutFragment.getSelfVersion(context))
-        }
-
-        for (i in 0 until preferenceScreen.preferenceCount) {
-            val group = preferenceScreen.getPreference(i) as? PreferenceGroup ?: continue
-            for (j in 0 until group.preferenceCount) group.getPreference(j).tintDashboardIcon()
-        }
-        for (entry in getAllSettingsProviders(requireContext()).flatMap { it.getEntriesStatic(requireContext()) }) {
-            entry.createPreference()
-        }
-    }
-
-    private fun SettingsProvider.Companion.Entry.createPreference(): Preference? {
-        val preference = Preference(requireContext()).fillFromEntry(this)
-        try {
-            if (findPreference<PreferenceCategory>(when (group) {
-                    SettingsProvider.Companion.Group.HEADER -> "prefcat_header"
-                    SettingsProvider.Companion.Group.GOOGLE -> "prefcat_google_services"
-                    SettingsProvider.Companion.Group.OTHER -> "prefcat_other_services"
-                    SettingsProvider.Companion.Group.FOOTER -> "prefcat_footer"
-                })?.addPreference(preference) == true) {
-                createdPreferences.add(preference)
-                return preference
-            } else {
-                Log.w(TAG, "Preference not added $key")
+            val view = recycled ?: inflater.inflate(layout, parent, false)
+            view.findViewById<TextView>(android.R.id.title).text = row.title
+            view.findViewById<TextView>(android.R.id.summary).apply {
+                text = row.summary
+                visibility = if (row.summary.isNullOrEmpty()) View.GONE else View.VISIBLE
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed adding preference $key", e)
+            view.findViewById<ImageView>(android.R.id.icon).apply {
+                setImageDrawable(row.icon)
+                setColorFilter(0xffeeeeee.toInt(), PorterDuff.Mode.SRC_IN)
+            }
+            return view
         }
-        return null
-    }
-
-    private fun Preference.tintDashboardIcon() {
-        icon?.mutate()?.setColorFilter(0xffeeeeee.toInt(), PorterDuff.Mode.SRC_IN)
-    }
-
-    private fun Preference.fillFromEntry(entry: SettingsProvider.Companion.Entry): Preference {
-        key = entry.key
-        title = entry.title
-        summary = entry.summary
-        icon = entry.icon
-        tintDashboardIcon()
-        isPersistent = false
-        isVisible = true
-        setOnPreferenceClickListener {
-            findNavController().navigate(requireContext(), entry.navigationId)
-            true
-        }
-        return this
     }
 
     override fun onResume() {
         super.onResume()
         val context = requireContext().applicationContext
-        statusRefresh = viewLifecycleOwner.lifecycleScope.launch {
-            val summaries = withContext(Dispatchers.IO) {
+        refresh = viewLifecycleOwner.lifecycleScope.launch {
+            summaries = withContext(Dispatchers.IO) {
                 val enabled = org.microg.gms.base.core.R.string.service_status_enabled_short
                 val disabled = org.microg.gms.base.core.R.string.service_status_disabled_short
                 val push = if (GcmPrefs.get(context).isEnabled) {
@@ -136,41 +123,19 @@ class SettingsFragment : ResourceSettingsFragment() {
                         context.resources.getQuantityString(R.plurals.gcm_registered_apps_counter, count, count)
                 } else context.getString(disabled)
                 mapOf(
-                    PREF_GCM to push,
-                    PREF_CHECKIN to context.getString(if (CheckinPreferences.isEnabled(context)) enabled else disabled),
-                    PREF_SNET to context.getString(if (SafetyNetPreferences.isEnabled(context)) enabled else disabled)
+                    R.id.openGcmSettings to push,
+                    R.id.openCheckinSettings to context.getString(if (CheckinPreferences.isEnabled(context)) enabled else disabled),
+                    R.id.openSafetyNetSettings to context.getString(if (SafetyNetPreferences.isEnabled(context)) enabled else disabled)
                 )
             }
-            for ((key, summary) in summaries) findPreference<Preference>(key)?.summary = summary
-            val entries = getAllSettingsProviders(requireContext()).flatMap { it.getEntriesDynamic(requireContext()) }
-            for (preference in createdPreferences) {
-                if (!entries.any { it.key == preference.key }) preference.isVisible = false
-            }
-            for (entry in entries) {
-                val preference = createdPreferences.find { it.key == entry.key }
-                if (preference != null) preference.fillFromEntry(entry)
-                else entry.createPreference()
-            }
+            entries = getAllSettingsProviders(context).flatMap { it.getEntriesDynamic(context) }
+            rows = dashboardRows()
+            (requireView().findViewById<ListView>(android.R.id.list).adapter as HeaderAdapter).notifyDataSetChanged()
         }
     }
 
     override fun onPause() {
-        statusRefresh?.cancel()
+        refresh?.cancel()
         super.onPause()
-    }
-
-    companion object {
-        const val PREF_ABOUT = "pref_about"
-        const val PREF_GCM = "pref_gcm"
-        const val PREF_SNET = "pref_snet"
-        const val PREF_LOCATION = "pref_location"
-        const val PREF_CHECKIN = "pref_checkin"
-        const val PREF_VENDING = "pref_vending"
-        const val PREF_WORK_PROFILE = "pref_work_profile"
-        const val PREF_ACCOUNTS = "pref_accounts"
-    }
-
-    init {
-        preferencesResource = R.xml.preferences_start
     }
 }

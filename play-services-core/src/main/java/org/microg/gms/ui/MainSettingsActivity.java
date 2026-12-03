@@ -49,11 +49,12 @@ public class MainSettingsActivity extends FragmentActivity
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        // Keep support-library attributes for the existing settings fragments.
-        // Platform widgets and window decor use the running ROM's Holo resources.
-        getTheme().applyStyle(android.R.style.Theme_Holo, true);
-        getTheme().applyStyle(R.style.HoloSettingsOverlay, true);
         super.onCreate(savedInstanceState);
+
+        // ICS selects flat black on software-rendered windows. Use the same
+        // framework Holo artwork on the emulator and on accelerated devices.
+        int background = getResources().getIdentifier("background_holo_dark", "drawable", "android");
+        if (background != 0) getWindow().setBackgroundDrawableResource(background);
 
         Intent intent = getIntent();
         for (SettingsProvider settingsProvider : getAllSettingsProviders(this)) {

@@ -1,11 +1,10 @@
 <resources>
-    <style name="HoloSettingsBase" parent="Theme.Material3.Dark.NoActionBar" />
     <style name="HoloSettingsDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="colorAccent">#ffa147</item>
     </style>
-    <style name="HoloSettingsOverlay">
+    <style name="HoloSettingsBase" parent="@android:style/Theme.Holo">
         <item name="alertDialogTheme">@style/HoloSettingsDialog</item>
         <item name="colorControlNormal">#cccccc</item>
         <item name="preferenceTheme">@style/HoloSettingsPreferences</item>
