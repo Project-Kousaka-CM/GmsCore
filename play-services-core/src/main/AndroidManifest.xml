@@ -892,6 +892,14 @@
             </intent-filter>
         </activity>
 
+        <activity android:name="org.microg.gms.ui.HoloDashboardActivity"
+            android:exported="false" android:theme="@style/PlatformDashboard"
+            android:label="@string/gms_settings_name" android:icon="@mipmap/ic_app_settings"
+            android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
+        <activity android:name="org.microg.gms.ui.DashboardDetailActivity"
+            android:exported="false" android:theme="@style/HoloSettingsBase"
+            android:process=":ui" android:taskAffinity="org.microg.gms.settings" />
+
         <!-- microG Settings activity-alias shown in Launcher -->
         <activity-alias
             android:name="org.microg.gms.ui.SettingsActivity"
@@ -899,7 +907,7 @@
             android:label="@string/gms_settings_name"
             android:roundIcon="@mipmap/ic_app_settings"
             android:process=":ui"
-            android:targetActivity="org.microg.gms.ui.MainSettingsActivity"
+            android:targetActivity="org.microg.gms.ui.HoloDashboardActivity"
             android:taskAffinity="org.microg.gms.settings">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -908,13 +916,8 @@
             </intent-filter>
         </activity-alias>
 
-        <activity
-            android:name="org.microg.gms.ui.SettingsDashboardActivity"
-            android:icon="@mipmap/ic_app_settings"
-            android:label="Legacy microG Settings"
-            android:process=":ui"
-            android:roundIcon="@mipmap/ic_app_settings"
-            android:taskAffinity="org.microg.gms.settings" />
+        <activity-alias android:name="org.microg.gms.ui.SettingsDashboardActivity"
+            android:exported="false" android:targetActivity="org.microg.gms.ui.HoloDashboardActivity" />
 
         <!-- microG Settings embedded in System Settings on SDK 23 and newer -->
         <activity-alias

@@ -1,4 +1,7 @@
 <resources>
+    <style name="PlatformDashboard" parent="@android:style/Theme.Holo">
+        <item name="android:listPreferredItemHeight">?android:attr/listPreferredItemHeightSmall</item>
+    </style>
     <style name="HoloSettingsBase" parent="Theme.Material3.Dark.NoActionBar" />
     <style name="HoloSettingsDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowActionBar">false</item>

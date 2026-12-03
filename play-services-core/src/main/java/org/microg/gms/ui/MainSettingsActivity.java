@@ -19,7 +19,8 @@ import com.google.android.gms.R;
 import org.microg.gms.common.Constants;
 import org.microg.gms.ui.settings.SettingsProvider;
 
-import static org.microg.gms.ui.UtilsKt.buildAlertDialog;
+import android.app.Activity;
+import android.app.AlertDialog;
 import static org.microg.gms.ui.settings.SettingsProviderKt.getAllSettingsProviders;
 
 public class MainSettingsActivity extends FragmentActivity
@@ -32,11 +33,11 @@ public class MainSettingsActivity extends FragmentActivity
         return ((NavHostFragment)getSupportFragmentManager().findFragmentById(R.id.navhost)).getNavController();
     }
 
-    private void showDialogIfNeeded() {
-        SharedPreferences prefs = getSharedPreferences(FIRST_RUN_MASTER, MODE_PRIVATE);
+    static void showDialogIfNeeded(Activity activity) {
+        SharedPreferences prefs = activity.getSharedPreferences(FIRST_RUN_MASTER, MODE_PRIVATE);
         if (Constants.USER_MICROG_PACKAGE_NAME.equals(BuildConfig.APPLICATION_ID) &&
                 prefs.getBoolean(FIRST_RUN_PREF, true)) {
-            buildAlertDialog(this)
+            new AlertDialog.Builder(activity)
                     .setMessage(R.string.limited_services_dialog_information)
                     .setTitle(R.string.limited_services_app_name)
                     .setPositiveButton(R.string.limited_services_dialog_information_ack, (dialog, id) -> {
@@ -66,11 +67,15 @@ public class MainSettingsActivity extends FragmentActivity
             settingsProvider.extendNavigation(getNavController());
         }
 
+        if (this instanceof DashboardDetailActivity && savedInstanceState == null) {
+            getNavController().navigate(getIntent().getIntExtra("destination", 0), null,
+                    new androidx.navigation.NavOptions.Builder().setPopUpTo(R.id.settingsFragment, true).build());
+        }
         getNavController().addOnDestinationChangedListener((controller, destination, arguments) -> {
             setTitle(destination.getLabel());
-            getActionBar().setDisplayHomeAsUpEnabled(controller.getPreviousBackStackEntry() != null);
+            getActionBar().setDisplayHomeAsUpEnabled(this instanceof DashboardDetailActivity || controller.getPreviousBackStackEntry() != null);
         });
-        showDialogIfNeeded();
+        if (!(this instanceof DashboardDetailActivity)) showDialogIfNeeded(this);
     }
 
     @Override
@@ -87,6 +92,10 @@ public class MainSettingsActivity extends FragmentActivity
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home && this instanceof DashboardDetailActivity) {
+            if (!getNavController().popBackStack()) finish();
+            return true;
+        }
         if (item.getItemId() == android.R.id.home && getNavController().navigateUp()) return true;
         return super.onOptionsItemSelected(item);
     }
