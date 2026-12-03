@@ -13,7 +13,6 @@ import android.net.Uri
 import android.os.*
 import android.os.Build.VERSION.SDK_INT
 import android.text.Html
-import android.text.SpannableStringBuilder
 import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.view.*
@@ -176,9 +175,14 @@ class LocationPreferencesFragment : NativePreferencePage() {
                 intent.putExtra(EXTRA_MESSENGER, messenger)
                 requireContext().startService(intent)
             } else if (position == 2) {
-                val openIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                val openIntent = Intent(if (SDK_INT >= 19) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "*/*"
+                }
+                if (openIntent.resolveActivity(requireContext().packageManager) == null) {
+                    Toast.makeText(requireContext(), R.string.location_no_file_picker, Toast.LENGTH_SHORT).show()
+                    currentDialog?.dismiss()
+                    return@setOnItemClickListener
                 }
                 startActivityForResult(openIntent, REQUEST_CODE_IMPORT_FILE)
             }
@@ -189,71 +193,45 @@ class LocationPreferencesFragment : NativePreferencePage() {
     }
 
     private fun openOnlineSourceSelector(callback: () -> Unit = {}) {
-        val view = LinearLayout(requireContext())
-        view.setPadding(0, 16.dp, 0, 0)
-        view.orientation = LinearLayout.VERTICAL
-        val settings = LocationSettings(requireContext())
-        val currentSourceId = settings.onlineSource?.id
-        val unselectHandlerMap = mutableMapOf<String, () -> Unit>()
-        var selectedSourceId = currentSourceId
-        val customView = layoutInflater.inflate(R.layout.preference_location_custom_url, null)
-        customView.findViewById<EditText>(android.R.id.edit).setText(settings.customEndpoint)
-        customView.visibility = View.GONE
-        for (source in OnlineSource.ALL) {
-            val title = when {
-                source.name != null -> source.name
-                source.id == OnlineSource.ID_CUSTOM -> getText(R.string.pref_location_custom_source_title)
-                else -> source.id
-            }
-            val sourceDescription = source.host.takeIf { source.name != it }
-            val sourceTerms = source.terms?.let { Html.fromHtml("<a href=\"${it}\">${getText(R.string.pref_location_source_terms)}</a>") }
-            val description = when {
-                sourceDescription != null && sourceTerms != null -> SpannableStringBuilder().append(sourceDescription).append(" · ").append(sourceTerms)
-                sourceDescription != null -> sourceDescription
-                sourceTerms != null -> sourceTerms
-                else -> null
-            }
-            val subView = layoutInflater.inflate(R.layout.preference_location_online_source, null)
-            subView.findViewById<TextView>(android.R.id.title).text = title
-            if (description != null) {
-                subView.findViewById<TextView>(android.R.id.text1).text = description
-                if (sourceTerms != null) subView.findViewById<TextView>(android.R.id.text1).movementMethod = LinkMovementMethod.getInstance()
-            } else {
-                subView.findViewById<TextView>(android.R.id.text1).visibility = View.GONE
-            }
-            if (source.suggested) subView.findViewById<View>(R.id.suggested_tag).visibility = View.VISIBLE
-            unselectHandlerMap[source.id] = {
-                subView.findViewById<ImageView>(R.id.radio_button).setImageResource(org.microg.gms.base.core.R.drawable.ic_radio_unchecked)
-                if (source.id == OnlineSource.ID_CUSTOM) customView.visibility = View.GONE
-            }
-            val selectedHandler = {
-                for (entry in unselectHandlerMap) {
-                    if (entry.key != source.id) {
-                        entry.value.invoke()
-                    }
-                }
-                if (source.id == OnlineSource.ID_CUSTOM) customView.visibility = View.VISIBLE
-                subView.findViewById<ImageView>(R.id.radio_button).setImageResource(org.microg.gms.base.core.R.drawable.ic_radio_checked)
-                selectedSourceId = source.id
-            }
-            if (currentSourceId == source.id) selectedHandler.invoke()
-            subView.setOnClickListener { selectedHandler.invoke() }
-            view.addView(subView)
-        }
-        view.addView(customView)
+        val context = requireContext()
+        val settings = LocationSettings(context)
+        val sources = OnlineSource.ALL
+        var selected = sources.indexOfFirst { it.id == settings.onlineSource?.id }
+        val details = layoutInflater.inflate(R.layout.preference_location_custom_url, null)
+        val editor = details.findViewById<EditText>(android.R.id.edit)
+        val custom = details.findViewById<View>(R.id.custom_source_fields)
+        val terms = details.findViewById<TextView>(android.R.id.text1)
+        editor.setText(settings.customEndpoint)
+        terms.movementMethod = LinkMovementMethod.getInstance()
 
-        android.app.AlertDialog.Builder(requireContext())
+        fun updateDetails() {
+            val source = sources.getOrNull(selected)
+            custom.visibility = if (source?.id == OnlineSource.ID_CUSTOM) View.VISIBLE else View.GONE
+            terms.visibility = if (source?.terms != null) View.VISIBLE else View.GONE
+            terms.text = source?.terms?.let { Html.fromHtml("<a href=\"$it\">${getText(R.string.pref_location_source_terms)}</a>") }
+        }
+        updateDetails()
+        val labels = sources.map { source ->
+            val name = source.name ?: if (source.id == OnlineSource.ID_CUSTOM) getString(R.string.pref_location_custom_source_title) else source.id
+            listOfNotNull(name, source.host?.takeIf { it != name },
+                getString(R.string.pref_location_source_suggested).takeIf { source.suggested }).joinToString(" · ")
+        }.toTypedArray()
+        val dialog = android.app.AlertDialog.Builder(context)
             .setTitle(R.string.pref_location_source_title)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                if (selectedSourceId == OnlineSource.ID_CUSTOM) {
-                    settings.customEndpoint = customView.findViewById<EditText>(android.R.id.edit).text.toString()
-                }
-                settings.onlineSourceId = selectedSourceId
+            .setSingleChoiceItems(labels, selected) { _, index ->
+                selected = index
+                updateDetails()
             }
-            .setNegativeButton(android.R.string.cancel) { _, _ ->  }
-            .setOnDismissListener { callback() }
-            .setView(view)
-            .show()
+            .setView(details)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val source = sources.getOrNull(selected)
+                if (source?.id == OnlineSource.ID_CUSTOM) settings.customEndpoint = editor.text.toString()
+                settings.onlineSourceId = source?.id
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnDismissListener { callback() }
+        dialog.show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
