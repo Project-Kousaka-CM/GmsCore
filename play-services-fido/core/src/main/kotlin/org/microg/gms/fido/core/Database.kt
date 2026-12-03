@@ -7,6 +7,7 @@ package org.microg.gms.fido.core
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE
 import android.database.sqlite.SQLiteOpenHelper
@@ -15,6 +16,13 @@ import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import org.microg.gms.fido.core.transport.Transport
 import org.microg.gms.fido.core.ui.TAG
+
+// On ICS neither SQLiteDatabase nor Cursor implements java.io.Closeable.
+private inline fun <T> SQLiteDatabase.useDatabase(block: (SQLiteDatabase) -> T): T =
+    try { block(this) } finally { close() }
+
+private inline fun <T> Cursor.useCursor(block: (Cursor) -> T): T =
+    try { block(this) } finally { close() }
 
 data class KnownRegistration(
     val rpId: String,
@@ -26,13 +34,13 @@ data class KnownRegistration(
 
 class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VERSION) {
 
-    fun isPrivileged(packageName: String, signatureDigest: String): Boolean = readableDatabase.use {
+    fun isPrivileged(packageName: String, signatureDigest: String): Boolean = readableDatabase.useDatabase {
         it.count(TABLE_PRIVILEGED_APPS, "$COLUMN_PACKAGE_NAME = ? AND $COLUMN_SIGNATURE_DIGEST = ?", packageName, signatureDigest) > 0
     }
 
-    fun wasUsed(): Boolean = readableDatabase.use { it.count(TABLE_KNOWN_REGISTRATIONS) > 0 }
+    fun wasUsed(): Boolean = readableDatabase.useDatabase { it.count(TABLE_KNOWN_REGISTRATIONS) > 0 }
 
-    fun getKnownRegistrationTransport(rpId: String, credentialId: String) = readableDatabase.use {
+    fun getKnownRegistrationTransport(rpId: String, credentialId: String) = readableDatabase.useDatabase {
         val c = it.query(TABLE_KNOWN_REGISTRATIONS, arrayOf(COLUMN_TRANSPORT), "$COLUMN_RP_ID = ? AND $COLUMN_CREDENTIAL_ID = ?", arrayOf(rpId, credentialId), null, null, null)
         try {
             if (c.moveToFirst()) Transport.valueOf(c.getString(0)) else null
@@ -41,7 +49,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
         }
     }
 
-    fun getKnownRegistrationInfo(rpId: String) = readableDatabase.use {
+    fun getKnownRegistrationInfo(rpId: String) = readableDatabase.useDatabase {
         val cursor = it.query(
             TABLE_KNOWN_REGISTRATIONS,
             arrayOf(COLUMN_CREDENTIAL_ID, COLUMN_REGISTER_USER, COLUMN_TRANSPORT, COLUMN_TIMESTAMP),
@@ -52,7 +60,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
             "$COLUMN_TIMESTAMP DESC"
         )
         val result = mutableListOf<CredentialUserInfo>()
-        cursor.use { c ->
+        cursor.useCursor { c ->
             while (c.moveToNext()) {
                 val credentialId = c.getString(0)
                 val userJson = c.getStringOrNull(1) ?: continue
@@ -65,7 +73,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
         result
     }
 
-    fun getAllKnownRegistrations(): List<KnownRegistration> = readableDatabase.use { db ->
+    fun getAllKnownRegistrations(): List<KnownRegistration> = readableDatabase.useDatabase { db ->
         val cursor = db.query(
             TABLE_KNOWN_REGISTRATIONS,
             arrayOf(COLUMN_RP_ID, COLUMN_CREDENTIAL_ID, COLUMN_REGISTER_USER, COLUMN_TRANSPORT, COLUMN_TIMESTAMP),
@@ -73,7 +81,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
             "$COLUMN_TIMESTAMP DESC"
         )
         val result = mutableListOf<KnownRegistration>()
-        cursor.use { c ->
+        cursor.useCursor { c ->
             while (c.moveToNext()) {
                 val rpId = c.getStringOrNull(0) ?: continue
                 val credentialId = c.getStringOrNull(1) ?: continue
@@ -92,7 +100,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
         result
     }
 
-    fun deleteKnownRegistration(rpId: String, credentialId: String): Int = writableDatabase.use { db ->
+    fun deleteKnownRegistration(rpId: String, credentialId: String): Int = writableDatabase.useDatabase { db ->
         db.delete(
             TABLE_KNOWN_REGISTRATIONS,
             "$COLUMN_RP_ID = ? AND $COLUMN_CREDENTIAL_ID = ?",
@@ -100,7 +108,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
         )
     }
 
-    fun insertPrivileged(packageName: String, signatureDigest: String) = writableDatabase.use {
+    fun insertPrivileged(packageName: String, signatureDigest: String) = writableDatabase.useDatabase {
         it.insertWithOnConflict(TABLE_PRIVILEGED_APPS, null, ContentValues().apply {
             put(COLUMN_PACKAGE_NAME, packageName)
             put(COLUMN_SIGNATURE_DIGEST, signatureDigest)
@@ -108,7 +116,7 @@ class Database(context: Context) : SQLiteOpenHelper(context, "fido.db", null, VE
         }, CONFLICT_REPLACE)
     }
 
-    fun insertKnownRegistration(rpId: String, credentialId: String, transport: Transport, userJson: String? = null) = writableDatabase.use {
+    fun insertKnownRegistration(rpId: String, credentialId: String, transport: Transport, userJson: String? = null) = writableDatabase.useDatabase {
         Log.d(TAG, "insertKnownRegistration: $rpId $credentialId $transport $userJson")
         val values = ContentValues().apply {
             put(COLUMN_CREDENTIAL_ID, credentialId)
